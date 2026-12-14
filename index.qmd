@@ -16,9 +16,12 @@ format:
     theme: ["default", "style.scss"]
     code-annotations: below
     title-slide-attributes:
-      data-background-image: 'fig/Zoom-Background_PrideU.jpg'
-      data-background-opacity: '0.1'
-      data-background-size: 'contain'
+      data-background-image: 'https://brand.utah.edu/wp-content/uploads/sites/69/2024/12/2024_ZoomBKG-9.jpg'
+      data-background-opacity: '0.2'
+      # `cover` fills the whole screen at any window shape (cropping a sliver
+      # of the photo); `contain` left empty bands around it.
+      data-background-size: 'cover'
+      data-background-position: 'center'
     self-contained-math: false
     # Load ergm-js for the live simulation demonstration.
     include-in-header:
@@ -38,10 +41,12 @@ bibliography:
   - bib/software.bib
   - bib/other.bib
 author:
-  - "**George G. Vega Yon, Ph.D.**"
+  - "**George G. Vega Yon**"
+  - "Scott Duxbury"
 institute:
   - The University of Utah
-date: 2026-12-01
+  - University of North Carolina, Chapel Hill
+date: 2026-11-23
 date-format: "MMMM YYYY"
 aspectratio: 169
 fig-format: png
@@ -70,7 +75,7 @@ $$
 
 
 ::: {.incremental}
-1. **What is an ERGM?**
+1. **Statistical inference in networks**
 2. **Conditioning on the edge count.**
 3. **How much information do we lose?**
 4. **Does it work in practice?**
@@ -80,45 +85,10 @@ $$
 Supported by NLM/NIH Award Number R21LM015164. The content is solely the responsibility of the authors and does not necessarily represent the official views of the NIH.
 :::
 
-# Part 1 -- What is an ERGM? {background-color="#00707a"}
-
-## Why model a network? {.compact data-menu-title="Why model networks"}
+# Part 1 -- Statistical inference in networks {background-color="#00707a"}
 
 
-We want to do more than describe or draw a network; we want to **explain it**. 
-
-::: {.columns}
-::: {.column width="33%" .fragment}
-### {{< fa people-group >}} Public health
-
-Do people befriend those who share their behavior, or is it that friends of friends tend to meet?
-
-Contact networks, vaccination behavior, health-care teams.
-:::
-
-::: {.column width="33%" .fragment}
-### {{< fa brain >}} Neuroscience
-
-What connectivity patterns characterize a healthy brain? Do diseases alter them?
-
-Whole-brain connectivity from fMRI [@simpson_exponential_2011].
-:::
-
-::: {.column width="33%" .fragment}
-### {{< fa dna >}} Biology
-
-What patterns of interaction are typical of a protein network?
-
-Protein--protein and gene-regulatory networks.
-:::
-:::
-
-::: {.takeaway .fragment}
-In a network, ties depend on each other. Regression assumes they do not. Exponential-family Random Graph Models (ERGMs) are built for the dependence.
-:::
-
-
-## ERGMs {.compact}
+## ERGMs {#ergms .compact}
 
 Exponential-family Random Graph Models (ERGMs or ERG Models) provide a parametric representation of the distribution of $\graph \in \GRAPH$.
 
@@ -146,91 +116,13 @@ where [$\textcolor{purple}{\delta_{ij} = \s{\Graph_{ij}^{+}} - \s{\Graph_{ij}^{-
 
 :::
 
+::: {style="font-size: 80%; text-align: right;"}
+[\<more details\>](#app-physicians)
+:::
+
 [^ergmitos]: Unless you care about small networks (which we do: @yon2019exponential; @ergmito; @defm; @vegayonDiscreteExponentialFamilyModels2022).
 
-
-## What goes in $\s{\graph}$: counting structures {.compact data-menu-title="Sufficient statistics"}
-
-
-Each statistic counts a **local structure**. Its coefficient says whether the network has more or fewer of them than chance, given everything else in the model.
-
-::: {.columns .terms-row}
-::: {.column width="20%" .fragment}
-![](fig/term-mutual.png){height="130px"}
-
-### Mutual ties
-
-`mutual`
-
-"I name you, you name me"
-:::
-
-::: {.column width="20%" .fragment}
-![](fig/term-nodematch.png){height="130px"}
-
-### Homophily
-
-`nodematch`
-
-"We are alike"
-:::
-
-::: {.column width="20%" .fragment}
-![](fig/term-gwesp.png){height="130px"}
-
-### Closure
-
-`gwesp`
-
-"Our friends are friends"
-:::
-
-::: {.column width="20%" .fragment}
-![](fig/term-gwdsp.png){height="130px"}
-
-### Shared partners
-
-`gwdsp`
-
-"We know the same people"
-:::
-
-::: {.column width="20%" .fragment}
-![](fig/term-gwdegree.png){height="130px"}
-
-### Popularity
-
-`gwdegree`
-
-"Some have many ties"
-:::
-:::
-
-::: {.fragment}
-And always **edges**, $\sum_{i\neq j} y_{ij}$: how many ties there are. It plays the role of the intercept.
-:::
-
-::: {.fragment style="font-size: 85%; color: #666;"}
-The last three are **geometrically weighted**: each additional shared partner (or tie) counts a little less than the one before, which behaves better than raw counts of triangles and stars [@snijders_new_2006]. Figures drawn with `tabulergm` [@tabulergm].
-:::
-
-## Reading the coefficients {.semi data-menu-title="Interpretation"}
-
-
-Because the conditional is a logit, each coefficient is a **log-odds ratio**, holding the rest of the network fixed:
-
-::: {.incremental}
-- $\theta_{\text{homophily}} = 1$: a tie between two alike nodes has $e^{1} \approx 2.7$ times the odds of a tie between two unlike ones.
-- $\theta_{\text{mutual}} = 2$: a tie that reciprocates an existing one has $e^{2} \approx 7.4$ times the odds.
-- $\theta_{\text{edges}} = -3$: the baseline. A tie that creates nothing else has probability $\approx 0.05$.
-:::
-
-::: {.takeaway .fragment}
-A logistic regression in which each tie's predictors are the other ties.
-:::
-
-
-## An ERGM, live {.compact data-menu-title="Demo: ERGM"}
+## Simulation ERGMs {.compact data-menu-title="Demo: ERGM"}
 
 
 ```{=html}
@@ -285,34 +177,23 @@ The trouble runs along one direction: **the number of ties**. What if we take th
 
 # Part 2 -- Conditioning on the edge count {background-color="#00707a"}
 
-## Fix what you do not want to model {.compact data-menu-title="Conditional ERGM"}
+## Take the edge count away {.compact data-menu-title="Conditioning, in a picture"}
 
+Following @jonassonRandomTriangleModel1999, the distribution of edges in the edge + triangle model exhibits the following behavior:
 
-- The edges coefficient, $\theta_k$, **cancels**. There is one parameter less, and it is the troublesome one.
-- The empty and the complete network are no longer possible outcomes.
-<!-- - It is the idea behind **conditional logistic regression** (matched case--control studies), applied to networks [@snijders_conditional_2010; @pattison_conditional_2013]. -->
-<!-- - Sometimes it is simply the truth: surveys that cap the number of friends you can name, or brain networks thresholded to a fixed density. -->
+```{=html}
+{{< include fig/diag-conditioning.svg >}}
+```
 
-::: {.takeaway}
-With several networks, each keeps its own edge count, so every network's density drops out at once.
-:::
-
-Let $\sk{\graph}{k}$ be the number of ties. Only consider networks with **exactly as many ties as the one we observed**, $\textcolor{#c0491f}{c}$:
-
-::: {style="font-size: 85%"}
-$$
-\begin{aligned}
-\Prcond{\GRAPH}{\Graph = \graph}{\sk{\Graph}{k} = \textcolor{#c0491f}{c};\ \params}
-& \class{fragment}{= \frac{\exp{\t{\params}\s{\graph}}}{\normconst{\params \mid \sn{k} = \textcolor{#c0491f}{c}}}} %
-\class{fragment}{= \frac{\exp{\theta_{k}\textcolor{#c0491f}{c}}\;\exp{\t{\params_{-k}}\sk{\graph}{-k}}}{\exp{\theta_{k}\textcolor{#c0491f}{c}}\;\sum_{\graph' \in \GRAPH:\, \sk{\graph'}{k} = c}\exp{\t{\params_{-k}}\sk{\graph'}{-k}}}} \\
-& \class{fragment}{= \frac{\exp{\t{\params_{-k}}\sk{\graph}{-k}}}{\normconst{\params_{-k} \mid \sn{k} = \textcolor{#c0491f}{c}}}}
-\end{aligned}
-$$
+::: {.takeaway .fragment fragment-index="3"}
+The model no longer decides **how many** ties there are, only **where** they go.
 :::
 
 ::: {style="font-size: 85%; color: #666;"}
-$\normconst{\params \mid \sn{k} = c} = \sum_{\graph' \in \GRAPH:\, \sk{\graph'}{k} = c} \exp{\t{\params}\s{\graph'}}$ is the normalizing constant over the networks with $c$ ties; $-k$ means "all terms but the $k$-th".
+Conditional ERGMs are not new: @snijdersConditionalMaximumLikelihood discuss the benefits of conditioning on other statistics too (e.g., the degrees). Here we condition only on the edge count.
 :::
+
+
 
 ## What could it cost? {data-menu-title="The two questions"}
 
@@ -403,98 +284,40 @@ The edge count carries a fraction of a percent of the log-likelihood. But that i
 :::
 
 
-## The right yardstick: Fisher information {.compact data-menu-title="Information identity"}
+## ERGMs are highly colinear {#ergms-colinear .compact data-menu-title="Information: the bend"}
 
+How the expected value of another statistic changes with the edge count (schematic):
 
-How precisely can each model pin down $\params_{-k}$? Write $S_k = \sk{\Graph}{k}$ for the edge count and $S_{-k} = \sk{\Graph}{-k}$ for the other statistics.
+```{=html}
+{{< include fig/diag-bend.svg >}}
+```
 
-::: {.columns}
-::: {.column width="50%" .fragment}
-### Full model
-
-It must also estimate $\theta_{k}$, which costs precision. What is left is the **efficient information**:
-
-$$
-I_{\text{eff}} = \Var{S_{-k}} - \frac{\Cov{S_{-k}}{S_k}\,\Cov{S_k}{S_{-k}}}{\Var{S_k}}
-$$
+::: {.takeaway .fragment fragment-index="3"}
+The full model can use the curve; the conditional model sees only the straight part. What it loses is the variance of the gap, $\Var{m(S_k) - B\,S_k}$ ([\<Fisher information\>](#fisher-information)).
 :::
 
-::: {.column width="50%" .fragment}
-### Conditional model
 
-The variability of the statistics **within** an edge count, averaged over edge counts:
+## Results: information loss {#info-loss .results background-color="#fdf6f2" .compact data-menu-title="Information: by design"}
 
-$$
-I_{\text{cond}} = \Expected{\VarCond{S_{-k}}{S_k}}
-$$
+<!-- Numbers: data/info_by_design.csv, built by scripts/info-by-design.R
+     from the research repo's data/loglik/ and data/samples/. Figures in the
+     appendix: #info-triangles and #info-by-term. -->
+
+Information lost on each GW coefficient, at the true parameter (M = 1 and 5):
+
+::: {style="font-size: 85%;"}
+```{r}
+#| output: asis
+print(tab_info_design())
+```
 :::
-:::
 
-::: {.fragment}
-The difference is exact, with $m(S_k) = \ExpectedCond{S_{-k}}{S_k}$ and $B$ the slope of $S_{-k}$ on $S_k$:
-
-$$
-I_{\text{eff}} - I_{\text{cond}} = \Var{m(S_k) - B\,S_k}
-$$
+::: {style="font-size: 75%; color: #666;"}
+Median over samples where the coefficient is identified; 95% CI from order statistics. n.i.: share of samples where conditioning leaves it unidentified. Per sample: [\<gwesp by clustering sign\>](#info-triangles), [\<by term\>](#info-by-term).
 :::
 
 ::: {.takeaway .fragment}
-Conditioning loses information only where the expected statistics **bend** with the edge count. A strong but linear relation costs nothing. See the [\<algebra\>](#information-algebra).
-:::
-
-
-## Results: triangles lose almost nothing {.results background-color="#fdf6f2" .compact data-menu-title="Information: mutual + gwesp"}
-
-
-::: {.columns}
-::: {.column width="62%"}
-![](fig/info-mutual-gwesp.png){width="100%"}
-
-::: {style="font-size: 80%; color: #666;"}
-Directed model with homophily, mutual and gwesp. Line: median sample. Band: 10th to 90th percentile. 500 samples per panel.
-:::
-:::
-
-::: {.column width="38%" .incremental}
-- The **median loss is at most 1.2%** for every coefficient, at every density.
-- Homophily and reciprocity: nothing to see.
-- The band for `gwesp` opens in **sparse** networks: in the worst cell, 18% of samples lose more than 5%.
-- More networks ($M = 5$) do not make it go away.
-:::
-:::
-
-::: {.takeaway .fragment}
-In the typical sample, the edge count knows nothing about clustering, homophily or reciprocity that the rest of the network does not.
-:::
-
-
-## Results: but it depends on the term {.results background-color="#fdf6f2" .compact data-menu-title="Information: all models"}
-
-
-::: {.columns}
-::: {.column width="70%"}
-![](fig/info-loss.png){width="100%"}
-:::
-
-::: {.column width="30%"}
-::: {.fragment}
-### Loses little
-
-`gwesp`, homophily and reciprocity: median below 1%.
-:::
-
-::: {.fragment}
-### Loses more
-
-`gwnsp` (median **31%** with five networks), `gwdsp`, `gwdegree`, and a `gwesp` effect that varies with network size.
-:::
-
-::: {.fragment}
-### Why
-
-Two-paths and degrees grow with the **square** of the edge count: that is the bend.
-:::
-:::
+Typical losses are a few percent at most for every term but `gwnsp`. Negative coefficients are where conditioning costs: they are not identified in up to `r pct(max(idesign$not_id_neg))` of samples, and a negative `gwnsp` loses a median `r pct(idesign$med_neg[idesign$param == "gwnsp"])`.
 :::
 
 
@@ -529,22 +352,28 @@ So far: for the most common specification, conditioning is nearly free on paper.
 
 # Part 4 -- Does it work in practice? {background-color="#00707a"}
 
-## Two ways to fit the same networks {.semi data-menu-title="Simulation: arms"}
+## Two ways to fit the same networks {.compact data-menu-title="Simulation: arms"}
 
 
 ::: {.columns}
 ::: {.column width="50%"}
 ### Unconditional
 
-- Estimates edges and its size effect, as in the model that generated the data.
-- The **correctly specified** model: this is its home turf.
+```{=html}
+{{< include fig/diag-sampler-toggle.svg >}}
+```
+
+Estimates edges and its size effect: the **correctly specified** model, on its home turf.
 :::
 
 ::: {.column width="50%"}
 ### Conditional
 
-- Drops edges; fixes **each network's** edge count.
-- Needs a new sampler: move a tie *within* a network (`condergm`, built on `ergm` and `ergm.multi`).
+```{=html}
+{{< include fig/diag-sampler-move.svg >}}
+```
+
+Drops edges; **each network** keeps its edge count (`condergm`, built on `ergm` and `ergm.multi`).
 :::
 :::
 
@@ -559,74 +388,52 @@ So far: for the most common specification, conditioning is nearly free on paper.
 ## Results: the short version {.results background-color="#fdf6f2" .compact data-menu-title="Simulation: headline"}
 
 
-All models and sample sizes pooled (`r big(cmp_all$samples)` samples, each fit both ways):
+**Positive clustering**: `r big(crow("positive")$samples)` samples, all models and M, each fit both ways ([\<all samples\>](#short-version-all)).
 
 ::: {.findings-grid .headline}
 
 ::: {.finding .fragment}
 ### {{< fa circle-check >}}<br>Converges more often
 
-[**`r pct(cmp_all$conv_cond)`** vs `r pct(cmp_all$conv_uncond)`]{.badge .badge-strong}
+[**`r pct(crow("positive")$conv_cond)`** vs `r pct(crow("positive")$conv_uncond)`]{.badge .badge-strong}
 
-In every one of the seven models
+In six of the seven models; tied with `gwnsp`
 :::
 
 ::: {.finding .fragment}
 ### {{< fa stopwatch >}}<br>Faster
 
-[**`r num(cmp_all$time_cond, 0)` s** vs `r num(cmp_all$time_uncond, 0)` s]{.badge .badge-strong}
+[**`r num(crow("positive")$time_ok_cond, 0)` s** vs `r num(crow("positive")$time_ok_uncond, 0)` s]{.badge .badge-strong}
 
-About half the time with five or more networks
+Median time of a converged fit
 :::
 
 ::: {.finding .fragment}
 ### {{< fa bullseye >}}<br>Just as accurate
 
-[**`r num(cmp_all$mae_cond)`** vs `r num(cmp_all$mae_uncond)`]{.badge .badge-strong}
+[**`r num(crow("positive")$mae_cond)`** vs `r num(crow("positive")$mae_uncond)`]{.badge .badge-strong}
 
-Median absolute error; bias `r num(cmp_all$bias_cond)` and `r num(cmp_all$bias_uncond)`
+Median absolute error; bias `r num(crow("positive")$bias_cond)` and `r num(crow("positive")$bias_uncond)`
 :::
 
 ::: {.finding .fragment}
-### {{< fa arrows-left-right-to-line >}}<br>Honest intervals
+### {{< fa arrows-left-right-to-line >}}<br>Improved coverage[^coverage]
 
-[**`r pct(cmp_all$cov_cond)`** vs `r pct(cmp_all$cov_uncond)`]{.badge .badge-strong}
+[^coverage]: On samples where both fits are usable, conditional standard errors are `r pct(qrow("positive")$se_ratio - 1, 1)` wider (the information lost) while errors are equal, so its intervals cover slightly more: `r pct(qrow("positive")$cov_cond)` vs `r pct(qrow("positive")$cov_uncond)`. Both fall short of 95%.
+
+[**`r pct(crow("positive")$cov_cond)`** vs `r pct(crow("positive")$cov_uncond)`]{.badge .badge-strong}
 
 Coverage of 95% intervals
 :::
 
 :::
 
+::: {style="font-size: 80%; color: #666; text-align: right;"}
+Conditional vs. unconditional. Time, accuracy and coverage among converged fits.
+:::
+
 ::: {.takeaway .fragment}
 The conditional model matches or beats the correctly specified one on every measure, in a comparison designed to favor the unconditional model.
-:::
-
-::: {.absolute bottom="0" right="0" style="font-size: 80%; color: #666;"}
-Conditional vs. unconditional. Accuracy and coverage among converged fits.
-:::
-
-
-## Results: more networks, same story {.results background-color="#fdf6f2" .compact data-menu-title="Simulation: by M"}
-
-
-![](fig/sim-by-m.png){width="100%"}
-
-::: {.incremental}
-- **Consistency.** The error falls from 0.34 with one network to 0.10 with twenty, at the same rate in both models.
-- **Time.** The gap widens with $M$: 2 minutes against 4 with twenty networks.
-- **Coverage.** The unconditional intervals get slightly too narrow as $M$ grows; the conditional ones hold at 92%.
-:::
-
-
-## Results: model by model {.results background-color="#fdf6f2" .compact data-menu-title="Simulation: by model"}
-
-
-![](fig/sim-by-experiment.png){width="100%"}
-
-::: {.incremental}
-- The gain in convergence is largest where fitting is hardest: degree terms (+13 points) and an estimated decay (+12 points).
-- With `gwesp + gwnsp`, the unconditional intervals cover the truth 81% of the time; the conditional ones, 92%.
-- Recall part 3: `gwnsp` was the term that **lost the most information**. It does not show up as worse estimates here.
 :::
 
 
@@ -668,7 +475,35 @@ print(tab_failures())
 ::: {.incremental}
 - Conditioning nearly removes the failures in which **the chain does not mix**: the degeneracy story of part 1.
 - It does nothing for **non-finite standard errors**. Those are mostly samples whose coefficients cannot be estimated by either model (the "not identified" samples of part 3).
+- Timeouts grow with $M$ in both models, slightly more for the conditional one: hard models are slow either way.
 - Still, `r pct(1 - cmp_all$conv_cond)` of conditional fits fail. Strong coefficients in small networks are a hard test by design.
+:::
+
+
+## Beyond convergence: the sign of clustering {.results background-color="#fdf6f2" .compact data-menu-title="Simulation: by clustering sign"}
+
+<!-- Numbers: report/report.qmd, "Beyond convergence" (Table 12), rebuilt
+     into data/sim_quality.csv by scripts/tables.R. -->
+
+Every GW coefficient (all models and M); failures count. Conditional **vs** unconditional:
+
+```{r}
+#| output: asis
+print(tab_quality())
+```
+
+::: {style="font-size: 75%; color: #666;"}
+Clustering sign: that of `gwesp` (`gwdsp` in the model without `gwesp`).
+:::
+
+::: {.incremental}
+- The design draws clustering **negative half the time**. In applied social networks it is almost always positive (McMillan, Felmlee and Ashford, 2022).
+- With negative clustering both models fail most of the time: those samples add noise to the comparison, not signal.
+- When both models give usable coefficients, the conditional standard errors are only `r pct(qrow("all")$se_ratio - 1, 1)` larger (median ratio), in line with the small information losses of part 3.
+:::
+
+::: {.takeaway .fragment}
+In the case that matters in practice, the gap widens: `r round(100 * (qrow("positive")$acc_cond - qrow("positive")$acc_uncond))` more points of accurate coefficients with conditioning.
 :::
 
 
@@ -676,20 +511,36 @@ print(tab_failures())
 
 <!-- [1:30] The paired question: of the samples where the unconditional fit
      fails, how many does the conditional fit recover? And the reverse, as a
-     control. Figure and numbers: report/cond-failures.md of the research
-     repository (Figure 1, Table 1); copied by `make figs-from-repo`. -->
+     control. Figure: fig/sim-paired-positive.png (scripts/figures.R, from
+     data/sim_paired_density_sign.csv); rates by sign in data/sim_paired.csv. -->
 
-Paired on the sample: both models fit to the same networks, 10,179 samples.
+**Positive clustering**, paired on the sample: `r big(psign("positive")$samples)` samples ([\<all samples\>](#rescue-all)).
 
-![](fig/cond-failures-outcomes.png){width="80%"}
+::: {.columns}
+::: {.column width="58%"}
+![](fig/sim-paired-positive.png){width="100%"}
 
-::: {.incremental}
-- **Conditional only** (orange) outnumbers **full only** (green) at every density below 0.5: 7% against 2% of samples overall (exact McNemar, $p < 0.001$).
-<!-- - Most failures are shared (**neither**): at $M = 1$ and $5$, a third of them are samples whose drawn coefficients cannot be estimated by either model. -->
+::: {style="font-size: 80%; color: #666;"}
+**Conditional only** (red) outnumbers **full only** (green) at every density below 0.5: `r pct(psign("positive")$only_cond / psign("positive")$samples)` against `r pct(psign("positive")$only_uncond / psign("positive")$samples)` of samples (exact McNemar, $p < 0.001$). Densities above 0.5 are rare in this design.
+:::
+:::
+
+::: {.column width="42%"}
+How often a model works when the other did not, conditional **vs** full:
+
+```{r}
+#| output: asis
+print(tab_rescue())
+```
+
+::: {style="font-size: 80%; color: #666;"}
+Usable: every GW coefficient with SE ≤ 1 and |estimate| ≤ 10.
+:::
+:::
 :::
 
 ::: {.takeaway .fragment}
-When the full model fails, the conditional one converges in **17%** of the samples. When the conditional one fails, the full model converges in only **5%**.
+With positive clustering, the conditional model rescues **`r pct(prow("finite", "positive")$cond_given_uncond_failed)`** of the full model's failures; the reverse, `r pct(prow("finite", "positive")$uncond_given_cond_failed)`. With negative clustering neither rescues the other.
 :::
 
 
@@ -697,58 +548,72 @@ When the full model fails, the conditional one converges in **17%** of the sampl
 
 <!-- [1:30] A rescue only counts if the rescued fit is accurate. Figure and
      numbers: report/cond-failures.md of the research repository (Figure 4,
-     Table 4); copied by `make figs-from-repo`. -->
+     Table 4, positive clustering rows); copied by `make figs-from-repo`. -->
 
 ::: {.columns}
 ::: {.column width="58%"}
 ![](fig/cond-failures-error.png){width="100%"}
 
 ::: {style="font-size: 80%; color: #666;"}
-Absolute error of the GW coefficients of converged fits. Solid: both models converged. Dashed: only this model converged.
+Positive clustering. Absolute error of the GW coefficients of converged fits; the counts on the right are estimates (one per GW coefficient), not samples. Solid: both models converged. Dashed: only this model converged.
 :::
 :::
 
 ::: {.column width="42%" .incremental}
-- When both converge, the two models are **indistinguishable**: median absolute error 0.15, 95% intervals cover 92--93%.
-- **Full model, after the conditional failed** (261 estimates): median error **0.89**, coverage **66%**.
-- **Conditional, after the full model failed** (856 estimates): median error **0.20**, coverage **89%**.
+- When both converge, the two models are **indistinguishable**: median absolute error 0.16, 95% intervals cover 92--93%.
+- **Full model, after the conditional failed** (305 estimates): median error **1.00**, coverage **53%**. Keeping only the usable ones does not help (0.41, 45%).
+- **Conditional, after the full model failed** (976 estimates): median error **0.16**, coverage **91%**: a normal fit.
 :::
 :::
 
 ::: {.takeaway .fragment}
-The full model's rare rescues converge to the wrong place. The conditional model's rescues are close to normal fits.
+The full model's rare rescues are confidently wrong, even when their standard errors look fine. The conditional model's rescues are as good as any other fit.
 :::
 
 
 # Closing {background-color="#00707a"}
 
-## Does conditioning on edge counts help? {.compact data-menu-title="Summary"}
+## Conditional ERGMs: a promising start {#conclusion .compact .conclusion data-menu-title="Summary"}
 
+::: {.concl-lead}
+::: {.concl-text}
+**ERGMs** are graphical models for networks. Born in sociology, they fit **any** network: brains, genes, health care.
+:::
 
-::: {.columns .cols-gap}
-::: {.column width="50%"}
-### Yes
-
-::: {.incremental}
-- It **converges more often**, in about **half the time**.
-- It is **as accurate** as the correctly specified full model, with intervals at least as good.
-- For clustering (`gwesp`), homophily and reciprocity, it keeps **99% of the information** in the typical sample.
+::: {.concl-apps}
+[![](fig/app-simpson2011-brain.png)](#neuroscience-whole-brain-connectivity)
+[![](fig/app-stivala2021-ecoli.png)](#biology-gene-regulation)
+[![](fig/app-vegayon2027-nursing-homes.png)](#many-networks-at-once-pooled-ergms)
 :::
 :::
 
-::: {.column width="50%"}
-### But
+Fixing the edge count, in this first study:
 
-::: {.incremental}
-- Terms that bend with the edge count (`gwnsp`, `gwdsp`, `gwdegree`, size-varying effects) can lose a lot of information.
-- It does not rescue coefficients that are **not identified**, nor dense networks.
-- You no longer get a model for density. Simulating new networks needs the edge count from somewhere.
+::: {.columns .concl-cards}
+::: {.column width="33%" .fragment}
+[![](fig/sim-paired-positive.png)](#when-the-full-model-fails)
+
+**Converges more, twice as fast**  
+`r pct(crow("positive")$conv_cond)` vs `r pct(crow("positive")$conv_uncond)`; `r num(crow("positive")$time_ok_cond, 0)` s vs `r num(crow("positive")$time_ok_uncond, 0)` s
 :::
+
+::: {.column width="33%" .fragment}
+[![](fig/cond-failures-error.png)](#converged-is-not-the-same-as-usable)
+
+**Just as accurate**  
+Error `r num(crow("positive")$mae_cond)` vs `r num(crow("positive")$mae_uncond)`; its rescues are sound
+:::
+
+::: {.column width="33%" .fragment}
+[![](fig/info-terms.png)](#info-loss)
+
+**Loses little information**  
+Except terms that bend with the edge count
 :::
 :::
 
 ::: {.takeaway .fragment}
-If density is a nuisance in your question, do not estimate it. If it is the question, a conditional fit is still a cheap and stable place to start.
+Today's software is tuned for the full model, so this is a **lower bound**. Next: full inference in two steps ([\<seeding\>](#seeding-proof-of-concept)).
 :::
 
 
@@ -817,6 +682,194 @@ Division of Epidemiology<br>University of Utah
 
 # Appendix {visibility="uncounted" background-color="#00707a"}
 
+## Public health: physicians who share patients {#app-physicians .compact data-menu-title="Application: physician networks"}
+
+::: {.columns}
+::: {.column width="58%"}
+![Physicians at two Indiana hospitals, tied when they share Medicare patients, coloured by specialty. Fig. 3 of @moen_analysis_2016.](fig/app-moen2016-physicians.jpg){width="100%"}
+:::
+
+::: {.column width="42%"}
+**Question:** do physicians share patients with others of the **same specialty** (homophily), and does the network explain differences in evidence-based care?
+
+**ERGM:** edges + degree + homophily on specialty and other traits, one network per hospital.
+
+::: {.fragment}
+**But:** "ERGMs do not converge or yield plausible estimates for our physician network when including [...] geometric weighted edgewise shared-partner network statistics" [@moen_analysis_2016].
+
+So clustering was left out.
+:::
+:::
+:::
+
+
+## Neuroscience: whole-brain connectivity {.compact data-menu-title="Application: brain networks"}
+
+::: {.columns}
+::: {.column width="55%"}
+![A functional brain network (fMRI, 90 regions) drawn in brain space. Fig. 1 of @simpson_exponential_2011, CC BY.](fig/app-simpson2011-brain.png){width="100%"}
+:::
+
+::: {.column width="45%"}
+**Question:** which local patterns produce the brain's global organisation?
+
+**Finding:** after edges, **clustering** (`gwesp`) is the strongest term [@simpson_exponential_2011].
+
+::: {.fragment}
+**Many brains at once:** @lehmann_characterising_2021 fit ERGMs to the networks of a whole group (young vs older adults) and find group differences in `gwnsp`.
+
+The networks come from **thresholding** correlations at a chosen average degree: the analyst, not the brain, sets the density.
+:::
+:::
+:::
+
+
+## Biology: gene regulation {.compact data-menu-title="Application: gene regulation"}
+
+::: {.columns}
+::: {.column width="62%"}
+![The *E. coli* regulatory network; node size by in-degree (a) and out-degree (b); self-regulating operons in red. Fig. 5 of @stivala_testing_2021, CC BY.](fig/app-stivala2021-ecoli.png){width="100%"}
+:::
+
+::: {.column width="38%"}
+**Question:** are some motifs, such as the **feed-forward loop**, more common than chance?
+
+**ERGM:** the motifs are model terms, tested together while accounting for degree.
+
+**Finding:** feed-forward loops (transitive triangles) are over-represented in *E. coli* and yeast regulatory networks [@stivala_testing_2021].
+:::
+:::
+
+::: {.takeaway .fragment}
+Across fields, the question is the same: which local structures, explain the network? Those are the terms that make ERGMs hard to fit.
+:::
+
+
+
+## Many networks at once: pooled ERGMs {.compact data-menu-title="Application: pooled ERGMs"}
+
+::: {.columns}
+::: {.column width="45%"}
+![All 99 resident--provider contact networks from US nursing homes; providers in blue, residents in green. From @vegayon_ltcf_2027, CC BY.](fig/app-vegayon2027-nursing-homes.png){width="92%"}
+:::
+
+::: {.column width="55%"}
+**Question:** do providers' contacts cluster residents with the same clinical risks (cohorting), e.g., drug-resistant organisms?
+
+**One model, 93 networks:** a pooled (multilevel) bipartite ERGM. Heterogeneity across networks enters as interactions:
+
+- edges × centred log number of residents and of providers,
+- state-specific edges,
+- shared partners (`gwdsp`) × log size.
+
+**Finding:** residents with wound care, bedridden or on a ventilator have more contacts; no cohorting-like sharing by resistant-organism status [@vegayon_ltcf_2027].
+
+:::
+:::
+
+
+## Sufficient Statistics: Counting Structures {.compact data-menu-title="Sufficient statistics"}
+
+
+Each statistic counts a **local structure**. Its coefficient says whether the network has more or fewer of them than chance, given everything else in the model. Besides of the **edges** term (density), the most common are:
+
+::: {.columns .terms-row}
+::: {.column width="20%" .fragment}
+![](fig/term-mutual.png){height="130px"}
+
+### Mutual ties
+
+`mutual`
+
+"I name you, you name me"
+:::
+
+::: {.column width="20%" .fragment}
+![](fig/term-nodematch.png){height="130px"}
+
+### Homophily
+
+`nodematch`
+
+"We are alike"
+:::
+
+::: {.column width="20%" .fragment}
+![](fig/term-gwesp.png){height="130px"}
+
+### Closure
+
+`gwesp`
+
+"Our friends are friends"
+:::
+
+::: {.column width="20%" .fragment}
+![](fig/term-gwdsp.png){height="130px"}
+
+### Shared partners
+
+`gwdsp`
+
+"We know the same people"
+:::
+
+::: {.column width="20%" .fragment}
+![](fig/term-gwdegree.png){height="130px"}
+
+### Popularity
+
+`gwdegree`
+
+"Some have many ties"
+:::
+:::
+
+::: {.takeaway .fragment}
+This is what Exponential-family Random Graph Models (ERGMs) do: they measure the **excess or deficit of local structures** 
+:::
+
+::: { style="font-size: 85%; color: #666;"}
+The last three are **geometrically weighted**: each additional shared partner (or tie) counts a little less than the one before, which behaves better than raw counts of triangles and stars [@snijders_new_2006]. Figures drawn with `tabulergm` [@tabulergm].
+:::
+
+Go [\<back\>](#ergms)
+
+## Why model a network? {.compact data-menu-title="Why model networks"}
+
+
+We want to do more than describe or draw a network; we want to **explain it**. 
+
+::: {.columns}
+::: {.column width="33%" .fragment}
+### {{< fa people-group >}} Public health
+
+Do people befriend those who share their behavior, or is it that friends of friends tend to meet?
+
+Contact networks, vaccination behavior, health-care teams.
+:::
+
+::: {.column width="33%" .fragment}
+### {{< fa brain >}} Neuroscience
+
+What connectivity patterns characterize a healthy brain? Do diseases alter them?
+
+Whole-brain connectivity from fMRI [@simpson_exponential_2011].
+:::
+
+::: {.column width="33%" .fragment}
+### {{< fa dna >}} Biology
+
+What patterns of interaction are typical of a protein network?
+
+Protein--protein and gene-regulatory networks.
+:::
+:::
+
+::: {.takeaway .fragment}
+In a network, ties depend on each other. Regression assumes they do not. Exponential-family Random Graph Models (ERGMs) are built for the dependence.
+:::
+
 ## The model in one equation {data-menu-title="ERGM equation"}
 
 
@@ -827,6 +880,22 @@ Division of Epidemiology<br>University of Utah
 - Networks with more of the features we count are more (or less) likely, depending on the sign of $\params$.
 - It is the same family as logistic regression, with the whole network as the outcome [@Hunter2008].
 :::
+
+## Reading the coefficients {.semi data-menu-title="Interpretation"}
+
+
+Because the conditional is a logit, each coefficient is a **log-odds ratio**, holding the rest of the network fixed:
+
+::: {.incremental}
+- $\theta_{\text{homophily}} = 1$: a tie between two alike nodes has $e^{1} \approx 2.7$ times the odds of a tie between two unlike ones.
+- $\theta_{\text{mutual}} = 2$: a tie that reciprocates an existing one has $e^{2} \approx 7.4$ times the odds.
+- $\theta_{\text{edges}} = -3$: the baseline. A tie that creates nothing else has probability $\approx 0.05$.
+:::
+
+::: {.takeaway .fragment}
+A logistic regression in which each tie's predictors are the other ties.
+:::
+
 
 ## Fitting is the hard part {.semi data-menu-title="Estimation"}
 
@@ -845,17 +914,86 @@ $$
 :::
 
 ::: {.column width="45%" .fragment}
-**The loop**
-
-1. Guess $\params$ (usually using Maximum Pseudo-Likelihood, MPLE).
-2. Simulate networks from the model at $\params$.
-3. Approximate a ratio of $\normconst{\params}/\normconst{\params_0}$ (~~LLM~~ LLN).
-4. Update $\params$ via a Newton-Raphson step; go back to 2.
+```{=html}
+{{< include fig/diag-mcmle-loop.svg >}}
+```
 :::
 :::
 
 ::: {.takeaway .fragment}
 This only works if the simulated networks look something like the observed one. Often they do not.
+:::
+
+## Fix what you do not want to model {.compact data-menu-title="Conditional ERGM"}
+
+
+- The edges coefficient, $\theta_k$, **cancels** (one fewer parameter to estimate).
+- The empty and the complete network are no longer possible outcomes.
+<!-- - It is the idea behind **conditional logistic regression** (matched case--control studies), applied to networks [@snijders_conditional_2010; @pattison_conditional_2013]. -->
+<!-- - Sometimes it is simply the truth: surveys that cap the number of friends you can name, or brain networks thresholded to a fixed density. -->
+
+::: {.takeaway}
+With several networks, each keeps its own edge count, so every network's density drops out at once.
+:::
+
+Let $\sk{\graph}{k}$ be the number of ties. Only consider networks with **exactly as many ties as the one we observed**, $\textcolor{#c0491f}{c}$:
+
+::: {style="font-size: 85%"}
+$$
+\begin{aligned}
+\Prcond{\GRAPH}{\Graph = \graph}{\sk{\Graph}{k} = \textcolor{#c0491f}{c};\ \params}
+& \class{fragment}{= \frac{\exp{\t{\params}\s{\graph}}}{\normconst{\params \mid \sn{k} = \textcolor{#c0491f}{c}}}} %
+\class{fragment}{= \frac{\exp{\theta_{k}\textcolor{#c0491f}{c}}\;\exp{\t{\params_{-k}}\sk{\graph}{-k}}}{\exp{\theta_{k}\textcolor{#c0491f}{c}}\;\sum_{\graph' \in \GRAPH:\, \sk{\graph'}{k} = c}\exp{\t{\params_{-k}}\sk{\graph'}{-k}}}} \\
+& \class{fragment}{= \frac{\exp{\t{\params_{-k}}\sk{\graph}{-k}}}{\normconst{\params_{-k} \mid \sn{k} = \textcolor{#c0491f}{c}}}}
+\end{aligned}
+$$
+:::
+
+::: {style="font-size: 85%; color: #666;"}
+$\normconst{\params \mid \sn{k} = c} = \sum_{\graph' \in \GRAPH:\, \sk{\graph'}{k} = c} \exp{\t{\params}\s{\graph'}}$ is the normalizing constant over the networks with $c$ ties; $-k$ means "all terms but the $k$-th".
+:::
+
+## The right yardstick: Fisher information {#fisher-information .compact visibility="uncounted" data-menu-title="Information identity"}
+
+
+How precisely can each model pin down $\params_{-k}$? Write $S_k = \sk{\Graph}{k}$ for the edge count and $S_{-k} = \sk{\Graph}{-k}$ for the other statistics.
+
+::: {.columns}
+::: {.column width="50%" .fragment}
+### Full model
+
+It must also estimate $\theta_{k}$, which costs precision. What is left is the **efficient information**:
+
+$$
+I_{\text{eff}} = \Var{S_{-k}} - \frac{\Cov{S_{-k}}{S_k}\,\Cov{S_k}{S_{-k}}}{\Var{S_k}}
+$$
+:::
+
+::: {.column width="50%" .fragment}
+### Conditional model
+
+The variability of the statistics **within** an edge count, averaged over edge counts:
+
+$$
+I_{\text{cond}} = \Expected{\VarCond{S_{-k}}{S_k}}
+$$
+:::
+:::
+
+::: {.fragment}
+The difference is exact, with $m(S_k) = \ExpectedCond{S_{-k}}{S_k}$ and $B$ the slope of $S_{-k}$ on $S_k$:
+
+$$
+I_{\text{eff}} - I_{\text{cond}} = \Var{m(S_k) - B\,S_k}
+$$
+:::
+
+::: {.takeaway .fragment}
+Conditioning loses information only where the expected statistics **bend** with the edge count. A strong but linear relation costs nothing. See the [\<algebra\>](#information-algebra).
+:::
+
+::: {.absolute bottom="0" right="0" style="font-size: 80%; color: #666;"}
+Go [\<back\>](#ergms-colinear)
 :::
 
 
@@ -888,7 +1026,73 @@ $$
 :::
 
 ::: {.absolute bottom="0" right="0" style="font-size: 80%; color: #666;"}
-Go [\<back\>](#the-right-yardstick-fisher-information)
+Go [\<back\>](#fisher-information)
+:::
+
+
+## Results: triangles lose almost nothing {#info-triangles .results background-color="#fdf6f2" .compact visibility="uncounted" data-menu-title="Information: mutual + gwesp"}
+
+
+::: {.columns}
+::: {.column width="64%"}
+![](fig/info-mutual-gwesp.png){width="100%"}
+
+::: {style="font-size: 80%; color: #666;"}
+Directed model with homophily, mutual and gwesp. One point per sample where `gwesp` is identified; curves are densities.
+:::
+:::
+
+::: {.column width="36%" .incremental}
+- **Median loss under `r pct(ceiling(100 * max(ibins$med)) / 100)`** in every cell. Homophily and reciprocity: nothing to see.
+- **Positive clustering, sparse networks**: a second hump at 20--100%. `r pct(irow(1, "positive")$over_5)` of samples lose more than 5%, `r pct(irow(5, "positive")$over_5)` with five networks.
+- **Negative clustering**: the loss is small or total. The conditional model cannot identify `gwesp` in `r pct(inonid("negative"))` of samples.
+:::
+:::
+
+::: {.takeaway .fragment}
+The typical sample loses almost nothing. When conditioning costs, it costs on `gwesp`: in sparse, clustered networks, and by erasing it when clustering is negative.
+:::
+
+::: {.absolute bottom="0" right="0" style="font-size: 80%; color: #666;"}
+Go [\<back\>](#info-loss)
+:::
+
+
+## Results: but it depends on the term {#info-by-term .results background-color="#fdf6f2" .compact visibility="uncounted" data-menu-title="Information: by term"}
+
+
+::: {.columns}
+::: {.column width="66%"}
+![](fig/info-terms.png){width="100%"}
+
+::: {style="font-size: 80%; color: #666;"}
+Three undirected models (all with homophily); each row is one of the model's coefficients. One point per sample where it is identified.
+:::
+:::
+
+::: {.column width="34%"}
+::: {.fragment}
+### Loses little
+
+Homophily and `gwesp`: median below `r pct(max(iloss("undirected_gwesp", c("gwesp", "nodematch.x"), 5)), 1)`.
+:::
+
+::: {.fragment}
+### Loses more
+
+`gwdegree`: median `r pct(iloss("undirected_gwdegree_gwesp", "gwdegree", 5), 1)` with five networks. `gwnsp`: **`r pct(iloss("undirected_gwesp_gwnsp", "gwnsp", 5))`**, and it drags `gwesp` with it. `gwdsp` and size effects (not shown) also lose more.
+:::
+
+::: {.fragment}
+### Why
+
+Two-paths and degrees grow with the **square** of the edge count: that is the bend.
+:::
+:::
+:::
+
+::: {.absolute bottom="0" right="0" style="font-size: 80%; color: #666;"}
+Go [\<back\>](#info-loss)
 :::
 
 
@@ -989,6 +1193,127 @@ Go [\<back\>](#what-comes-next)
 
 ::: {.absolute bottom="0" right="0" style="font-size: 80%; color: #666;"}
 Go [\<back\>](#what-comes-next)
+:::
+
+
+## The short version: all samples {#short-version-all .results background-color="#fdf6f2" .compact visibility="uncounted" data-menu-title="Simulation: headline, all samples"}
+
+
+**Both clustering signs**: `r big(cmp_all$samples)` samples ([\<positive only\>](#results-the-short-version)). Broken down [\<by M\>](#results-by-m) and [\<by model\>](#results-by-model).
+
+::: {style="font-size: 75%; color: #666;"}
+11 of the 14,000 samples lost a fit to a file error on a cluster node and are left out.
+:::
+
+
+::: {.findings-grid .headline}
+
+::: {.finding .fragment}
+### {{< fa circle-check >}}<br>Converges more often
+
+[**`r pct(cmp_all$conv_cond)`** vs `r pct(cmp_all$conv_uncond)`]{.badge .badge-strong}
+
+In six of the seven models; tied with `gwnsp`
+:::
+
+::: {.finding .fragment}
+### {{< fa stopwatch >}}<br>Faster
+
+[**`r num(cmp_all$time_ok_cond, 0)` s** vs `r num(cmp_all$time_ok_uncond, 0)` s]{.badge .badge-strong}
+
+Median time of a converged fit, faster in every model
+:::
+
+::: {.finding .fragment}
+### {{< fa bullseye >}}<br>Just as accurate
+
+[**`r num(cmp_all$mae_cond)`** vs `r num(cmp_all$mae_uncond)`]{.badge .badge-strong}
+
+Median absolute error; bias `r num(cmp_all$bias_cond)` and `r num(cmp_all$bias_uncond)`
+:::
+
+::: {.finding .fragment}
+### {{< fa arrows-left-right-to-line >}}<br>Honest intervals
+
+[**`r pct(cmp_all$cov_cond)`** vs `r pct(cmp_all$cov_uncond)`]{.badge .badge-strong}
+
+Coverage of 95% intervals
+:::
+
+:::
+
+::: {.takeaway .fragment}
+The conditional model matches or beats the correctly specified one on every measure, in a comparison designed to favor the unconditional model.
+:::
+
+::: {.absolute bottom="0" right="0" style="font-size: 80%; color: #666;"}
+Conditional vs. unconditional. Time, accuracy and coverage among converged fits.
+:::
+
+
+
+## Results: more networks, same story {#results-by-m .results background-color="#fdf6f2" .compact visibility="uncounted" data-menu-title="Simulation: by M"}
+
+All samples, both clustering signs ([\<back\>](#short-version-all)).
+
+
+![](fig/sim-by-m.png){width="100%"}
+
+::: {.incremental}
+- **Consistency.** The error falls from `r num(cg("M1")$mae_cond)` with one network to `r num(cg("M20")$mae_cond)` with twenty, at the same rate in both models.
+- **Time.** The gap widens with $M$: a converged fit of twenty networks takes `r num(cg("M20")$time_ok_cond / 60, 1)` minutes against `r num(cg("M20")$time_ok_uncond / 60, 1)`.
+- **Coverage.** The unconditional intervals get slightly too narrow as $M$ grows; the conditional ones hold at `r pct(cg("M20")$cov_cond)`.
+:::
+
+
+## Results: model by model {#results-by-model .results background-color="#fdf6f2" .compact visibility="uncounted" data-menu-title="Simulation: by model"}
+
+All samples, both clustering signs ([\<back\>](#short-version-all)).
+
+
+![](fig/sim-by-experiment.png){width="80%" fig-align="center"}
+
+::: {.incremental}
+- The gain in convergence is largest with an estimated decay (+`r gain("undirected_gwesp_curved")` points). With `gwesp + gwnsp` there is none: `r pct(cg("undirected_gwesp_gwnsp")$conv_cond)` against `r pct(cg("undirected_gwesp_gwnsp")$conv_uncond)`.
+- With two-path and degree terms the conditional fits **time out more often**: `r pct(timeout_share("undirected_gwesp_gwnsp", "cond"))` against `r pct(timeout_share("undirected_gwesp_gwnsp", "uncond"))` with `gwnsp`, `r pct(timeout_share("undirected_gwdegree_gwesp", "cond"))` against `r pct(timeout_share("undirected_gwdegree_gwesp", "uncond"))` with `gwdegree`.
+- Recall part 3: these terms **lose the most information**. That costs precision, not convergence: with positive clustering, the conditional model alone is usable on 20% of the samples losing 5% or more, against 4% under 1%.
+:::
+
+## When the full model fails: all samples {#rescue-all .results background-color="#fdf6f2" .compact visibility="uncounted" data-menu-title="Simulation: rescue, all samples"}
+
+<!-- [1:30] The paired question: of the samples where the unconditional fit
+     fails, how many does the conditional fit recover? And the reverse, as a
+     control. Figure and numbers: report/cond-failures.md of the research
+     repository (Figure 1, Table 1); rates by sign rebuilt into
+     data/sim_paired.csv by scripts/tables.R. -->
+
+**Both clustering signs**, paired on the sample: `r big(paired_all$samples)` samples ([\<positive only\>](#when-the-full-model-fails)).
+
+::: {.columns}
+::: {.column width="58%"}
+![](fig/cond-failures-outcomes.png){width="100%"}
+
+::: {style="font-size: 80%; color: #666;"}
+**Conditional only** (red) outnumbers **full only** (green) at every density below 0.5: `r pct(paired_all$only_cond / paired_all$samples)` against `r pct(paired_all$only_uncond / paired_all$samples)` of samples (exact McNemar, $p < 0.001$). 11 of the 14,000 samples lost a fit to a file error on a cluster node.
+:::
+:::
+
+::: {.column width="42%"}
+How often a model works when the other did not, conditional **vs** full:
+
+```{r}
+#| output: asis
+print(tab_rescue())
+```
+
+::: {style="font-size: 80%; color: #666;"}
+Usable: every GW coefficient with SE ≤ 1 and |estimate| ≤ 10.
+:::
+:::
+:::
+
+::: {.takeaway .fragment}
+With positive clustering, the conditional model rescues **`r pct(prow("finite", "positive")$cond_given_uncond_failed)`** of the full model's failures; the reverse, `r pct(prow("finite", "positive")$uncond_given_cond_failed)`. With negative clustering neither rescues the other.
 :::
 
 
