@@ -563,7 +563,7 @@ Error `r num(crow("positive")$mae_cond)` vs `r num(crow("positive")$mae_uncond)`
 :::
 
 ::: {.column width="33%" .fragment}
-[[`r pct(max(idesign$med[idesign$param != "gwnsp"]), 1)`]{.concl-number}<br>[median information lost, at most]{.concl-number-label}]{.concl-stat}](#info-loss)
+[[[`r pct(max(idesign$med[idesign$param != "gwnsp"]), 1)`]{.concl-number}<br>[median information lost, at most]{.concl-number-label}]{.concl-stat}](#info-loss)
 
 **Loses little information**  
 Every term but `gwnsp`, which bends with the edge count
