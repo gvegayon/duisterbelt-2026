@@ -539,5 +539,21 @@ $results-wash:   #fdf6f2;
       transition: border-color .15s;
     }
     a:hover img { border-color: $accent; }
+    // A number in place of a figure, same footprint as the card images.
+    .concl-stat {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 175px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      margin: 0 0 .3em;
+      transition: border-color .15s;
+    }
+    .concl-number { font-size: 3em; font-weight: 700; color: $accent; line-height: 1.1; }
+    .concl-number-label { font-size: 85%; color: #666; }
+    a:hover .concl-stat { border-color: $accent; }
   }
 }

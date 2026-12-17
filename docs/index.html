@@ -60,7 +60,7 @@
     div.csl-indent {
       margin-left: 2em;
     }  </style>
-  <link rel="stylesheet" href="index_files/libs/revealjs/dist/theme/quarto-cb2fcf4fcf771f03e0b46f85881ecd00.css">
+  <link rel="stylesheet" href="index_files/libs/revealjs/dist/theme/quarto-615cfc43043de42abd4fa90890ae88d0.css">
   <link href="index_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="index_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="index_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -250,7 +250,8 @@ Scott Duxbury
     theta: {edges: -3, nodematch: 0, mutual: 0},
     stepsPerFrame: 20,
     n: 60,
-    controls: {n: false, meanDegree: false}
+    controls: {n: false, meanDegree: false},
+    groupColors: ["#00707a", "#E69F00"]
     }
 );</script>
 <p>Probability function:</p>
@@ -454,9 +455,9 @@ Scott Duxbury
 <p>When we actually fit both models, which one <strong>converges</strong>, how <strong>fast</strong>, and how <strong>accurate</strong> is it?</p>
 </div></div>
 </section>
-<section id="one-design-for-both-questions" class="slide level2 compact" data-menu-title="Study design">
-<h2>One design for both questions</h2>
-<p>We simulate networks from the <strong>full</strong> ERGM (so the unconditional model is the correct one), with known coefficients.</p>
+<section id="study-design" class="slide level2 compact" data-menu-title="Study design">
+<h2>Study Design</h2>
+<p>We simulate samples of networks from the <strong>full</strong> ERGM (so the unconditional model is the correct one), with known coefficients (14,000 samples x 2 = 28,000 fitted ERGMs):</p>
 <div class="columns">
 <div class="column" style="width:52%;">
 <table class="caption-top">
@@ -532,70 +533,6 @@ l\left(\boldsymbol{\theta}\right) \;=\;
 </ul>
 <div class="takeaway fragment">
 <p>The edge count carries a fraction of a percent of the log-likelihood. But that is mostly size. The real question is what it says about the <strong>coefficients</strong>.</p>
-</div>
-</section>
-<section id="ergms-colinear" class="slide level2 compact" data-menu-title="Information: the bend">
-<h2>ERGMs are highly colinear</h2>
-<p>How the expected value of another statistic changes with the edge count (schematic):</p>
-<!-- "What a bend looks like" slide: the information identity
-     I_eff - I_cond = Var(m(S_k) - B S_k) as a picture. Schematic curves, not
-     model output. Left: m(S_k) is a straight line, so it coincides with its
-     regression line and the gap is zero. Right: m(S_k) curves; the rust
-     segments are the gap m(S_k) - B S_k, weighted by where S_k falls (the hump
-     under each axis). Fragment 1 shows the right panel, fragment 2 the gaps. -->
-<svg class="diagram" viewbox="0 0 940 400" role="img" aria-label="Two schematic panels of the expected value of a statistic against the edge count. Left: a straight line, which equals its best linear fit, so conditioning loses nothing. Right: a curve; the vertical gaps to its best linear fit are the information conditioning loses.">
-  <defs>
-    <marker id="bend-arrow" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" class="arrowhead"></path>
-    </marker>
-  </defs>
-
-  <!-- Left panel: linear -->
-  <g>
-    <text x="235" y="16" text-anchor="middle" class="accent">Linear: nothing lost</text>
-    <path class="axis" d="M50,30 L50,290 L420,290" marker-start="url(#bend-arrow)" marker-end="url(#bend-arrow)"></path>
-    <path class="hump" d="M 60.0,330.0 L 70.0,330.0 L 80.0,329.9 L 90.0,329.9 L 100.0,329.7 L 110.0,329.6 L 120.0,329.3 L 130.0,328.8 L 140.0,328.2 L 150.0,327.2 L 160.0,325.9 L 170.0,324.3 L 180.0,322.1 L 190.0,319.6 L 200.0,316.7 L 210.0,313.5 L 220.0,310.2 L 230.0,307.0 L 240.0,304.1 L 250.0,301.9 L 260.0,300.5 L 270.0,300.0 L 280.0,300.5 L 290.0,301.9 L 300.0,304.1 L 310.0,307.0 L 320.0,310.2 L 330.0,313.5 L 340.0,316.7 L 350.0,319.6 L 360.0,322.1 L 370.0,324.3 L 380.0,325.9 L 390.0,327.2 L 400.0,328.2 L 410.0,328.8"></path>
-    <line class="curve" x1="68" y1="262" x2="410" y2="62"></line>
-    <line class="fit" x1="68" y1="262" x2="410" y2="62"></line>
-    <text x="250" y="122" text-anchor="end" class="small muted">curve = its best straight line</text>
-    <text x="235" y="390" text-anchor="middle">edge count, <tspan font-style="italic">S</tspan><tspan baseline-shift="sub" font-size="70%">k</tspan></text>
-    <text transform="translate(28 160) rotate(-90)" text-anchor="middle" class="small">expected other statistic</text>
-  </g>
-
-  <!-- Right panel: bends -->
-  <g transform="translate(470 0)" class="fragment" data-fragment-index="1">
-    <text x="235" y="16" text-anchor="middle" class="rust">Bends: information lost</text>
-    <path class="axis" d="M50,30 L50,290 L420,290" marker-start="url(#bend-arrow)" marker-end="url(#bend-arrow)"></path>
-    <path class="hump" d="M 60.0,330.0 L 70.0,330.0 L 80.0,329.9 L 90.0,329.9 L 100.0,329.7 L 110.0,329.6 L 120.0,329.3 L 130.0,328.8 L 140.0,328.2 L 150.0,327.2 L 160.0,325.9 L 170.0,324.3 L 180.0,322.1 L 190.0,319.6 L 200.0,316.7 L 210.0,313.5 L 220.0,310.2 L 230.0,307.0 L 240.0,304.1 L 250.0,301.9 L 260.0,300.5 L 270.0,300.0 L 280.0,300.5 L 290.0,301.9 L 300.0,304.1 L 310.0,307.0 L 320.0,310.2 L 330.0,313.5 L 340.0,316.7 L 350.0,319.6 L 360.0,322.1 L 370.0,324.3 L 380.0,325.9 L 390.0,327.2 L 400.0,328.2 L 410.0,328.8"></path>
-    <path class="curve" d="M60,280 Q300,285 410,30"></path>
-    <line class="fit" x1="170" y1="289.4" x2="400" y2="104.9"></line>
-    <text x="150" y="122" text-anchor="middle" class="small muted">e.g. two-paths: grow</text>
-    <text x="150" y="144" text-anchor="middle" class="small muted">with the square of the</text>
-    <text x="150" y="166" text-anchor="middle" class="small muted">edge count</text>
-    <text x="420" y="350" text-anchor="end" class="small muted">where <tspan font-style="italic">S</tspan><tspan baseline-shift="sub" font-size="70%">k</tspan> falls</text>
-    <text x="235" y="390" text-anchor="middle">edge count, <tspan font-style="italic">S</tspan><tspan baseline-shift="sub" font-size="70%">k</tspan></text>
-  </g>
-
-  <!-- Fragment 2: the gap m(S_k) - B S_k. -->
-  <g transform="translate(470 0)" class="fragment" data-fragment-index="2">
-    <g class="gap">
-      <line x1="170" y1="266.8" x2="170" y2="289.4"></line>
-      <line x1="190" y1="260.4" x2="190" y2="273.4"></line>
-      <line x1="210" y1="252.6" x2="210" y2="257.4"></line>
-      <line x1="250" y1="231.6" x2="250" y2="225.3"></line>
-      <line x1="270" y1="218.2" x2="270" y2="209.2"></line>
-      <line x1="290" y1="202.4" x2="290" y2="193.2"></line>
-      <line x1="310" y1="183.9" x2="310" y2="177.1"></line>
-      <line x1="350" y1="137.0" x2="350" y2="145.0"></line>
-      <line x1="370" y1="107.3" x2="370" y2="129.0"></line>
-    </g>
-    <text x="300" y="250" class="small rust">gap = what</text>
-    <text x="300" y="272" class="small rust">conditioning loses</text>
-  </g>
-</svg>
-
-<div class="takeaway fragment" data-fragment-index="3">
-<p>The full model can use the curve; the conditional model sees only the straight part. What it loses is the variance of the gap, <span class="math inline">\(\text{Var}\left\{m(S_k) - B\,S_k\right\}\)</span> (<a href="#/fisher-information">&lt;Fisher information&gt;</a>).</p>
 </div>
 </section>
 <section id="info-loss" class="slide level2 results compact" data-background-color="#fdf6f2" data-menu-title="Information: by design">
@@ -765,7 +702,7 @@ l\left(\boldsymbol{\theta}\right) \;=\;
   </g>
 </svg>
 
-<p>Estimates edges and its size effect: the <strong>correctly specified</strong> model, on its home turf.</p>
+<p>Estimates edges and its size effect: the <strong>correctly specified</strong> model.</p>
 </div><div class="column" style="width:50%;">
 <h3 id="conditional">Conditional</h3>
 <!-- "Two ways to fit" slide, right column: the conditional sampler moves a tie
@@ -972,7 +909,7 @@ l\left(\boldsymbol{\theta}\right) \;=\;
 <p>Clustering sign: that of <code>gwesp</code> (<code>gwdsp</code> in the model without <code>gwesp</code>).</p>
 </div>
 <ul>
-<li class="fragment">The design draws clustering <strong>negative half the time</strong>. In applied social networks it is almost always positive (McMillan, Felmlee and Ashford, 2022).</li>
+<li class="fragment">The design draws clustering <strong>negative half the time</strong>. In applied social networks it is almost always positive <span class="citation" data-cites="mcmillan_reciprocity_2022">(<a href="#/references" role="doc-biblioref" onclick="">McMillan et al. 2022</a>)</span>.</li>
 <li class="fragment">With negative clustering both models fail most of the time: those samples add noise to the comparison, not signal.</li>
 <li class="fragment">When both models give usable coefficients, the conditional standard errors are only 1.5% larger (median ratio), in line with the small information losses of part 3.</li>
 </ul>
@@ -1028,28 +965,6 @@ l\left(\boldsymbol{\theta}\right) \;=\;
 <div class="takeaway fragment">
 <p>With positive clustering, the conditional model rescues <strong>41%</strong> of the full model’s failures; the reverse, 15%. With negative clustering neither rescues the other.</p>
 </div>
-</section>
-<section id="converged-is-not-the-same-as-usable" class="slide level2 compact" data-menu-title="Simulation: usable fits">
-<h2>Converged is not the same as usable</h2>
-<!-- [1:30] A rescue only counts if the rescued fit is accurate. Figure and
-     numbers: report/cond-failures.md of the research repository (Figure 4,
-     Table 4, positive clustering rows); copied by `make figs-from-repo`. -->
-<div class="columns">
-<div class="column" style="width:58%;">
-<p><a href="fig/cond-failures-error.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4"><img data-src="fig/cond-failures-error.png" style="width:100.0%"></a></p>
-<div style="font-size: 80%; color: #666;">
-<p>Positive clustering. Absolute error of the GW coefficients of converged fits; the counts on the right are estimates (one per GW coefficient), not samples. Solid: both models converged. Dashed: only this model converged.</p>
-</div>
-</div><div class="column" style="width:42%;">
-<ul>
-<li class="fragment">When both converge, the two models are <strong>indistinguishable</strong>: median absolute error 0.16, 95% intervals cover 92–93%.</li>
-<li class="fragment"><strong>Full model, after the conditional failed</strong> (305 estimates): median error <strong>1.00</strong>, coverage <strong>53%</strong>. Keeping only the usable ones does not help (0.41, 45%).</li>
-<li class="fragment"><strong>Conditional, after the full model failed</strong> (976 estimates): median error <strong>0.16</strong>, coverage <strong>91%</strong>: a normal fit.</li>
-</ul>
-</div></div>
-<div class="takeaway fragment">
-<p>The full model’s rare rescues are confidently wrong, even when their standard errors look fine. The conditional model’s rescues are as good as any other fit.</p>
-</div>
 </section></section>
 <section>
 <section id="closing" class="title-slide slide level1 center" data-background-color="#00707a">
@@ -1058,13 +973,8 @@ l\left(\boldsymbol{\theta}\right) \;=\;
 </section>
 <section id="conclusion" class="slide level2 compact conclusion" data-menu-title="Summary">
 <h2>Conditional ERGMs: a promising start</h2>
-<div class="concl-lead">
 <div class="concl-text">
-<p><strong>ERGMs</strong> are graphical models for networks. Born in sociology, they fit <strong>any</strong> network: brains, genes, health care.</p>
-</div>
-<div class="concl-apps">
-<p><a href="#/neuroscience-whole-brain-connectivity"><img data-src="fig/app-simpson2011-brain.png"></a> <a href="#/biology-gene-regulation"><img data-src="fig/app-stivala2021-ecoli.png"></a> <a href="#/many-networks-at-once-pooled-ergms"><img data-src="fig/app-vegayon2027-nursing-homes.png"></a></p>
-</div>
+<p>Conditioning on the edge count is not a new idea <span class="citation" data-cites="snijdersConditionalMaximumLikelihood">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Snijders and van Duijn</span> 2002</a>)</span>. What is new here is a <strong>large-scale simulation study</strong> of its properties: 13,989 samples, seven models, each fit both ways.</p>
 </div>
 <p>Fixing the edge count, in this first study:</p>
 <div class="columns concl-cards">
@@ -1073,39 +983,17 @@ l\left(\boldsymbol{\theta}\right) \;=\;
 <p><strong>Converges more, twice as fast</strong><br>
 75% vs 67%; 26 s vs 53 s</p>
 </div><div class="column fragment" style="width:33%;">
-<p><a href="#/converged-is-not-the-same-as-usable"><img data-src="fig/cond-failures-error.png"></a></p>
+<p><a href="#/where-both-models-struggle-density"><img data-src="fig/sim-density.png"></a></p>
 <p><strong>Just as accurate</strong><br>
-Error 0.16 vs 0.16; its rescues are sound</p>
+Error 0.16 vs 0.16; both struggle only in dense networks</p>
 </div><div class="column fragment" style="width:33%;">
-<p><a href="#/info-loss"><img data-src="fig/info-terms.png"></a></p>
+<p><span class="concl-stat"><span class="concl-number">3.4%</span><br><span class="concl-number-label">median information lost, at most</span></span>](#info-loss)</p>
 <p><strong>Loses little information</strong><br>
-Except terms that bend with the edge count</p>
+Every term but <code>gwnsp</code>, which bends with the edge count</p>
 </div></div>
 <div class="takeaway fragment">
-<p>Today’s software is tuned for the full model, so this is a <strong>lower bound</strong>. Next: full inference in two steps (<a href="#/seeding-proof-of-concept">&lt;seeding&gt;</a>).</p>
+<p>Still pending: a <strong>formal</strong> account of why the conditional estimator is unbiased, starting from the properties of its score function. And, since today’s software is tuned for the full model, these results are a <strong>lower bound</strong> (<a href="#/seeding-proof-of-concept">&lt;seeding&gt;</a>).</p>
 </div>
-</section>
-<section id="what-comes-next" class="slide level2 compact where-next" data-menu-title="Next steps">
-<h2>What comes next</h2>
-<div class="columns">
-<div class="column fragment" style="width:33%;">
-<h3 id="b58fc729-690b-4000-b19f-365a4093b2ff7b7b3c20666120657870616e64203e7d7d-larger-networks"><i class="fa-solid fa-expand" aria-label="expand"></i> Larger networks</h3>
-<p>Single networks with 500 and 1,000 nodes, where the unconditional model is at its slowest. The runs are in progress.</p>
-<p>Why the information loss for <code>gwnsp</code> does not turn into worse estimates.</p>
-</div><div class="column fragment" style="width:33%;">
-<h3 id="b58fc729-690b-4000-b19f-365a4093b2ff7b7b3c20666120736565646c696e67203e7d7d-seeding"><i class="fa-solid fa-seedling" aria-label="seedling"></i> Seeding</h3>
-<p>Use the conditional fit as the <strong>starting point</strong> of the full model:</p>
-<ol type="1">
-<li>Fit the conditional model.</li>
-<li>Fit only edges, the rest held fixed.</li>
-<li>Start the full fit from there.</li>
-</ol>
-<p>See a <a href="#/seeding-proof-of-concept">&lt;proof of concept&gt;</a>.</p>
-</div><div class="column fragment" style="width:33%;">
-<h3 id="b58fc729-690b-4000-b19f-365a4093b2ff7b7b3c2066612063686172742d6c696e65203e7d7d-power-and-data"><i class="fa-solid fa-chart-line" aria-label="chart-line"></i> Power and data</h3>
-<p>How many networks does a study need? Conditional models make the simulations behind a power analysis feasible (<a href="#/power-analysis">&lt;example&gt;</a>).</p>
-<p>Applications: brain networks from fMRI, gene-interaction networks.</p>
-</div></div>
 </section>
 <section id="thank-you" class="slide level2 center" data-menu-title="Thank you">
 <h2>Thank you!</h2>
@@ -1115,7 +1003,7 @@ Except terms that bend with the edge count</p>
 <p>Conditional Exponential-Family Random Graph Models</p>
 </div>
 <div style="font-size: 0.9em; color: #666;">
-<p><strong>George G. Vega Yon, Ph.D.</strong></p>
+<p><strong>George G. Vega Yon</strong><br> &amp; Scott Duxbury</p>
 <p>Division of Epidemiology<br>University of Utah</p>
 <p><i class="fa-solid fa-globe" aria-label="globe"></i> <a href="https://ggvy.cl" class="uri">https://ggvy.cl</a></p>
 </div>
@@ -1174,11 +1062,33 @@ mindmap
 </div></div>
 </section></section>
 <section>
-<section id="appendix" class="title-slide slide level1 center" data-visibility="uncounted" data-background-color="#00707a">
+<section id="appendix" class="title-slide slide level1 center" data-background-color="#00707a" data-visibility="uncounted">
 <h1>Appendix</h1>
 
 </section>
-<section id="app-physicians" class="slide level2 compact" data-menu-title="Application: physician networks">
+<section id="converged-is-not-the-same-as-usable" class="slide level2 compact" data-menu-title="Simulation: usable fits" data-visibility="uncounted">
+<h2>Converged is not the same as usable</h2>
+<!-- [1:30] A rescue only counts if the rescued fit is accurate. Figure and
+     numbers: report/cond-failures.md of the research repository (Figure 4,
+     Table 4, positive clustering rows); copied by `make figs-from-repo`. -->
+<div class="columns">
+<div class="column" style="width:58%;">
+<p><a href="fig/cond-failures-error.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4"><img data-src="fig/cond-failures-error.png" style="width:100.0%"></a></p>
+<div style="font-size: 80%; color: #666;">
+<p>Positive clustering. Absolute error of the GW coefficients of converged fits; the counts on the right are estimates (one per GW coefficient), not samples. Solid: both models converged. Dashed: only this model converged.</p>
+</div>
+</div><div class="column" style="width:42%;">
+<ul>
+<li class="fragment">When both converge, the two models are <strong>indistinguishable</strong>: median absolute error 0.16, 95% intervals cover 92–93%.</li>
+<li class="fragment"><strong>Full model, after the conditional failed</strong> (305 estimates): median error <strong>1.00</strong>, coverage <strong>53%</strong>. Keeping only the usable ones does not help (0.41, 45%).</li>
+<li class="fragment"><strong>Conditional, after the full model failed</strong> (976 estimates): median error <strong>0.16</strong>, coverage <strong>91%</strong>: a normal fit.</li>
+</ul>
+</div></div>
+<div class="takeaway fragment">
+<p>The full model’s rare rescues are confidently wrong, even when their standard errors look fine. The conditional model’s rescues are as good as any other fit.</p>
+</div>
+</section>
+<section id="app-physicians" class="slide level2 compact" data-menu-title="Application: physician networks" data-visibility="uncounted">
 <h2>Public health: physicians who share patients</h2>
 <div class="columns">
 <div class="column" style="width:58%;">
@@ -1197,7 +1107,7 @@ mindmap
 </div>
 </div></div>
 </section>
-<section id="neuroscience-whole-brain-connectivity" class="slide level2 compact" data-menu-title="Application: brain networks">
+<section id="neuroscience-whole-brain-connectivity" class="slide level2 compact" data-menu-title="Application: brain networks" data-visibility="uncounted">
 <h2>Neuroscience: whole-brain connectivity</h2>
 <div class="columns">
 <div class="column" style="width:55%;">
@@ -1216,7 +1126,7 @@ mindmap
 </div>
 </div></div>
 </section>
-<section id="biology-gene-regulation" class="slide level2 compact" data-menu-title="Application: gene regulation">
+<section id="biology-gene-regulation" class="slide level2 compact" data-menu-title="Application: gene regulation" data-visibility="uncounted">
 <h2>Biology: gene regulation</h2>
 <div class="columns">
 <div class="column" style="width:62%;">
@@ -1235,7 +1145,7 @@ mindmap
 <p>Across fields, the question is the same: which local structures, explain the network? Those are the terms that make ERGMs hard to fit.</p>
 </div>
 </section>
-<section id="many-networks-at-once-pooled-ergms" class="slide level2 compact" data-menu-title="Application: pooled ERGMs">
+<section id="many-networks-at-once-pooled-ergms" class="slide level2 compact" data-menu-title="Application: pooled ERGMs" data-visibility="uncounted">
 <h2>Many networks at once: pooled ERGMs</h2>
 <div class="columns">
 <div class="column" style="width:45%;">
@@ -1256,7 +1166,7 @@ mindmap
 <p><strong>Finding:</strong> residents with wound care, bedridden or on a ventilator have more contacts; no cohorting-like sharing by resistant-organism status <span class="citation" data-cites="vegayon_ltcf_2027">(<a href="#/references" role="doc-biblioref" onclick="">Vega Yon et al. 2027</a>)</span>.</p>
 </div></div>
 </section>
-<section id="sufficient-statistics-counting-structures" class="slide level2 compact" data-menu-title="Sufficient statistics">
+<section id="sufficient-statistics-counting-structures" class="slide level2 compact" data-menu-title="Sufficient statistics" data-visibility="uncounted">
 <h2>Sufficient Statistics: Counting Structures</h2>
 <p>Each statistic counts a <strong>local structure</strong>. Its coefficient says whether the network has more or fewer of them than chance, given everything else in the model. Besides of the <strong>edges</strong> term (density), the most common are:</p>
 <div class="columns terms-row">
@@ -1294,7 +1204,7 @@ mindmap
 </div>
 <p>Go <a href="#/ergms">&lt;back&gt;</a></p>
 </section>
-<section id="why-model-a-network" class="slide level2 compact" data-menu-title="Why model networks">
+<section id="why-model-a-network" class="slide level2 compact" data-menu-title="Why model networks" data-visibility="uncounted">
 <h2>Why model a network?</h2>
 <p>We want to do more than describe or draw a network; we want to <strong>explain it</strong>.</p>
 <div class="columns">
@@ -1315,7 +1225,7 @@ mindmap
 <p>In a network, ties depend on each other. Regression assumes they do not. Exponential-family Random Graph Models (ERGMs) are built for the dependence.</p>
 </div>
 </section>
-<section id="the-model-in-one-equation" class="slide level2" data-menu-title="ERGM equation">
+<section id="the-model-in-one-equation" class="slide level2" data-menu-title="ERGM equation" data-visibility="uncounted">
 <h2>The model in one equation</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1328,7 +1238,7 @@ mindmap
 <li class="fragment">It is the same family as logistic regression, with the whole network as the outcome <span class="citation" data-cites="Hunter2008">(<a href="#/references" role="doc-biblioref" onclick="">Hunter et al. 2008</a>)</span>.</li>
 </ul>
 </section>
-<section id="reading-the-coefficients" class="slide level2 semi" data-menu-title="Interpretation">
+<section id="reading-the-coefficients" class="slide level2 semi" data-menu-title="Interpretation" data-visibility="uncounted">
 <h2>Reading the coefficients</h2>
 <p>Because the conditional is a logit, each coefficient is a <strong>log-odds ratio</strong>, holding the rest of the network fixed:</p>
 <ul>
@@ -1340,7 +1250,7 @@ mindmap
 <p>A logistic regression in which each tie’s predictors are the other ties.</p>
 </div>
 </section>
-<section id="fitting-is-the-hard-part" class="slide level2 semi" data-menu-title="Estimation">
+<section id="fitting-is-the-hard-part" class="slide level2 semi" data-menu-title="Estimation" data-visibility="uncounted">
 <h2>Fitting is the hard part</h2>
 <div class="columns">
 <div class="column" style="width:55%;">
@@ -1395,7 +1305,7 @@ mindmap
 <p>This only works if the simulated networks look something like the observed one. Often they do not.</p>
 </div>
 </section>
-<section id="fix-what-you-do-not-want-to-model" class="slide level2 compact" data-menu-title="Conditional ERGM">
+<section id="fix-what-you-do-not-want-to-model" class="slide level2 compact" data-menu-title="Conditional ERGM" data-visibility="uncounted">
 <h2>Fix what you do not want to model</h2>
 <ul>
 <li>The edges coefficient, <span class="math inline">\(\theta_k\)</span>, <strong>cancels</strong> (one fewer parameter to estimate).</li>
@@ -1419,7 +1329,7 @@ mindmap
 <p><span class="math inline">\(\eta\left(\boldsymbol{\theta}\mid s_{k} = c\right) = \sum_{\mathbf{y}' \in \mathcal{Y}:\, s_{k}\left(\mathbf{y}'\right) = c} \text{exp}\left\{{\boldsymbol{\theta}}^\mathbf{t}s\left(\mathbf{y}'\right)\right\}\)</span> is the normalizing constant over the networks with <span class="math inline">\(c\)</span> ties; <span class="math inline">\(-k\)</span> means “all terms but the <span class="math inline">\(k\)</span>-th”.</p>
 </div>
 </section>
-<section id="fisher-information" class="slide level2 compact" data-visibility="uncounted" data-menu-title="Information identity">
+<section id="fisher-information" class="slide level2 compact" data-menu-title="Information identity" data-visibility="uncounted">
 <h2>The right yardstick: Fisher information</h2>
 <p>How precisely can each model pin down <span class="math inline">\(\boldsymbol{\theta}_{-k}\)</span>? Write <span class="math inline">\(S_k = s_{k}\left(\mathbf{Y}\right)\)</span> for the edge count and <span class="math inline">\(S_{-k} = s_{-k}\left(\mathbf{Y}\right)\)</span> for the other statistics.</p>
 <div class="columns">
@@ -1449,7 +1359,7 @@ I_{\text{eff}} - I_{\text{cond}} = \text{Var}\left\{m(S_k) - B\,S_k\right\}
 <p>Go <a href="#/ergms-colinear">&lt;back&gt;</a></p>
 </div>
 </section>
-<section id="information-algebra" class="slide level2 compact" data-visibility="uncounted" data-menu-title="Information: algebra">
+<section id="information-algebra" class="slide level2 compact" data-menu-title="Information: algebra" data-visibility="uncounted">
 <h2>The information identity</h2>
 <div class="callout callout-caution callout-titled callout-style-default">
 <div class="callout-body">
@@ -1487,7 +1397,7 @@ I_{\text{eff}} - I_{\text{cond}} = \text{Var}\left\{S_{-k}\right\} - B\,\text{Va
 <p>Go <a href="#/fisher-information">&lt;back&gt;</a></p>
 </div>
 </section>
-<section id="info-triangles" class="slide level2 results compact" data-background-color="#fdf6f2" data-visibility="uncounted" data-menu-title="Information: mutual + gwesp">
+<section id="info-triangles" class="slide level2 results compact" data-background-color="#fdf6f2" data-menu-title="Information: mutual + gwesp" data-visibility="uncounted">
 <h2>Results: triangles lose almost nothing</h2>
 <div class="columns">
 <div class="column" style="width:64%;">
@@ -1509,7 +1419,7 @@ I_{\text{eff}} - I_{\text{cond}} = \text{Var}\left\{S_{-k}\right\} - B\,\text{Va
 <p>Go <a href="#/info-loss">&lt;back&gt;</a></p>
 </div>
 </section>
-<section id="info-by-term" class="slide level2 results compact" data-background-color="#fdf6f2" data-visibility="uncounted" data-menu-title="Information: by term">
+<section id="info-by-term" class="slide level2 results compact" data-background-color="#fdf6f2" data-menu-title="Information: by term" data-visibility="uncounted">
 <h2>Results: but it depends on the term</h2>
 <div class="columns">
 <div class="column" style="width:66%;">
@@ -1535,7 +1445,7 @@ I_{\text{eff}} - I_{\text{cond}} = \text{Var}\left\{S_{-k}\right\} - B\,\text{Va
 <p>Go <a href="#/info-loss">&lt;back&gt;</a></p>
 </div>
 </section>
-<section id="conditional-bridges" class="slide level2 compact" data-visibility="uncounted" data-menu-title="Conditional bridges">
+<section id="conditional-bridges" class="slide level2 compact" data-menu-title="Conditional bridges" data-visibility="uncounted">
 <h2>Estimating the conditional log-likelihood</h2>
 <p><span class="math inline">\(l_{\text{cond}}\)</span> needs <span class="math inline">\(\eta\left(\boldsymbol{\theta}\mid s_{k} = c\right)\)</span>, a sum over all networks with <span class="math inline">\(c\)</span> edges. We bridge from the uniform distribution (<span class="math inline">\(\boldsymbol{\theta}_{-k} = 0\)</span>, where the sum is known) to the true parameter, forward and in reverse. If a chain only lags, the two directions bracket the value and the gap closes with effort.</p>
 <table class="caption-top">
@@ -1585,7 +1495,7 @@ I_{\text{eff}} - I_{\text{cond}} = \text{Var}\left\{S_{-k}\right\} - B\,\text{Va
 <p>Go <a href="#/how-far-to-trust-these-numbers">&lt;back&gt;</a></p>
 </div>
 </section>
-<section id="dense-networks" class="slide level2 compact" data-visibility="uncounted" data-menu-title="Dense networks">
+<section id="dense-networks" class="slide level2 compact" data-menu-title="Dense networks" data-visibility="uncounted">
 <h2>Densities above 0.5</h2>
 <p>From an earlier design with target densities up to 0.9; all models and <span class="math inline">\(M\)</span> pooled.</p>
 <table class="caption-top">
@@ -1682,7 +1592,7 @@ I_{\text{eff}} - I_{\text{cond}} = \text{Var}\left\{S_{-k}\right\} - B\,\text{Va
 <p>Go <a href="#/where-both-models-struggle-density">&lt;back&gt;</a></p>
 </div>
 </section>
-<section id="other-estimation-choices" class="slide level2 compact" data-visibility="uncounted" data-menu-title="SA and starting values">
+<section id="other-estimation-choices" class="slide level2 compact" data-menu-title="SA and starting values" data-visibility="uncounted">
 <h2>Other estimation choices</h2>
 <div class="columns cols-gap">
 <div class="column" style="width:50%;">
@@ -1703,7 +1613,7 @@ I_{\text{eff}} - I_{\text{cond}} = \text{Var}\left\{S_{-k}\right\} - B\,\text{Va
 </ul>
 </div></div>
 </section>
-<section id="seeding-proof-of-concept" class="slide level2 compact" data-visibility="uncounted" data-menu-title="Seeding">
+<section id="seeding-proof-of-concept" class="slide level2 compact" data-menu-title="Seeding" data-visibility="uncounted">
 <h2>Seeding: proof of concept</h2>
 <p>One network with 100 nodes, from a model with edges, triangles and homophily (<span class="math inline">\(\boldsymbol{\theta}= \{-6.0, 1.25, 2.5\}\)</span>). Stochastic approximation, started two ways.</p>
 <div class="columns">
@@ -1749,10 +1659,10 @@ I_{\text{eff}} - I_{\text{cond}} = \text{Var}\left\{S_{-k}\right\} - B\,\text{Va
 </div>
 </div></div>
 <div class="absolute" style="font-size: 80%; color: #666;bottom: 0px; right: 0px; ">
-<p>Go <a href="#/what-comes-next">&lt;back&gt;</a></p>
+<p>Go <a href="#/conclusion">&lt;back&gt;</a></p>
 </div>
 </section>
-<section id="power-analysis" class="slide level2" data-visibility="uncounted" data-menu-title="Power">
+<section id="power-analysis" class="slide level2" data-menu-title="Power" data-visibility="uncounted">
 <h2>Power analysis</h2>
 <blockquote>
 <p>How many networks do you need to detect a homophily effect? –<br> <span class="citation" data-cites="vegayonPowerMulticollinearitySmall2023a">(<a href="#/references" role="doc-biblioref" onclick="">Vega Yon 2023</a> in JASA)</span></p>
@@ -1764,10 +1674,10 @@ I_{\text{eff}} - I_{\text{cond}} = \text{Var}\left\{S_{-k}\right\} - B\,\text{Va
 </figure>
 </div>
 <div class="absolute" style="font-size: 80%; color: #666;bottom: 0px; right: 0px; ">
-<p>Go <a href="#/what-comes-next">&lt;back&gt;</a></p>
+<p>Go <a href="#/conclusion">&lt;back&gt;</a></p>
 </div>
 </section>
-<section id="short-version-all" class="slide level2 results compact" data-background-color="#fdf6f2" data-visibility="uncounted" data-menu-title="Simulation: headline, all samples">
+<section id="short-version-all" class="slide level2 results compact" data-background-color="#fdf6f2" data-menu-title="Simulation: headline, all samples" data-visibility="uncounted">
 <h2>The short version: all samples</h2>
 <p><strong>Both clustering signs</strong>: 13,989 samples (<a href="#/results-the-short-version">&lt;positive only&gt;</a>). Broken down <a href="#/results-by-m">&lt;by M&gt;</a> and <a href="#/results-by-model">&lt;by model&gt;</a>.</p>
 <div style="font-size: 75%; color: #666;">
@@ -1802,7 +1712,7 @@ I_{\text{eff}} - I_{\text{cond}} = \text{Var}\left\{S_{-k}\right\} - B\,\text{Va
 <p>Conditional vs.&nbsp;unconditional. Time, accuracy and coverage among converged fits.</p>
 </div>
 </section>
-<section id="results-by-m" class="slide level2 results compact" data-background-color="#fdf6f2" data-visibility="uncounted" data-menu-title="Simulation: by M">
+<section id="results-by-m" class="slide level2 results compact" data-background-color="#fdf6f2" data-menu-title="Simulation: by M" data-visibility="uncounted">
 <h2>Results: more networks, same story</h2>
 <p>All samples, both clustering signs (<a href="#/short-version-all">&lt;back&gt;</a>).</p>
 <p><a href="fig/sim-by-m.png" class="lightbox" data-gallery="quarto-lightbox-gallery-19"><img data-src="fig/sim-by-m.png" style="width:100.0%"></a></p>
@@ -1812,7 +1722,7 @@ I_{\text{eff}} - I_{\text{cond}} = \text{Var}\left\{S_{-k}\right\} - B\,\text{Va
 <li class="fragment"><strong>Coverage.</strong> The unconditional intervals get slightly too narrow as <span class="math inline">\(M\)</span> grows; the conditional ones hold at 92%.</li>
 </ul>
 </section>
-<section id="results-by-model" class="slide level2 results compact" data-background-color="#fdf6f2" data-visibility="uncounted" data-menu-title="Simulation: by model">
+<section id="results-by-model" class="slide level2 results compact" data-background-color="#fdf6f2" data-menu-title="Simulation: by model" data-visibility="uncounted">
 <h2>Results: model by model</h2>
 <p>All samples, both clustering signs (<a href="#/short-version-all">&lt;back&gt;</a>).</p>
 <div class="quarto-figure quarto-figure-center">
@@ -1826,7 +1736,7 @@ I_{\text{eff}} - I_{\text{cond}} = \text{Var}\left\{S_{-k}\right\} - B\,\text{Va
 <li class="fragment">Recall part 3: these terms <strong>lose the most information</strong>. That costs precision, not convergence: with positive clustering, the conditional model alone is usable on 20% of the samples losing 5% or more, against 4% under 1%.</li>
 </ul>
 </section>
-<section id="rescue-all" class="slide level2 results compact" data-background-color="#fdf6f2" data-visibility="uncounted" data-menu-title="Simulation: rescue, all samples">
+<section id="rescue-all" class="slide level2 results compact" data-background-color="#fdf6f2" data-menu-title="Simulation: rescue, all samples" data-visibility="uncounted">
 <h2>When the full model fails: all samples</h2>
 <!-- [1:30] The paired question: of the samples where the unconditional fit
      fails, how many does the conditional fit recover? And the reverse, as a
@@ -1876,6 +1786,70 @@ I_{\text{eff}} - I_{\text{cond}} = \text{Var}\left\{S_{-k}\right\} - B\,\text{Va
 <p>With positive clustering, the conditional model rescues <strong>41%</strong> of the full model’s failures; the reverse, 15%. With negative clustering neither rescues the other.</p>
 </div>
 </section>
+<section id="ergms-colinear" class="slide level2 compact" data-menu-title="Information: the bend" data-visibility="uncounted">
+<h2>ERGMs are highly colinear</h2>
+<p>How the expected value of another statistic changes with the edge count (schematic):</p>
+<!-- "What a bend looks like" slide: the information identity
+     I_eff - I_cond = Var(m(S_k) - B S_k) as a picture. Schematic curves, not
+     model output. Left: m(S_k) is a straight line, so it coincides with its
+     regression line and the gap is zero. Right: m(S_k) curves; the rust
+     segments are the gap m(S_k) - B S_k, weighted by where S_k falls (the hump
+     under each axis). Fragment 1 shows the right panel, fragment 2 the gaps. -->
+<svg class="diagram" viewbox="0 0 940 400" role="img" aria-label="Two schematic panels of the expected value of a statistic against the edge count. Left: a straight line, which equals its best linear fit, so conditioning loses nothing. Right: a curve; the vertical gaps to its best linear fit are the information conditioning loses.">
+  <defs>
+    <marker id="bend-arrow" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="arrowhead"></path>
+    </marker>
+  </defs>
+
+  <!-- Left panel: linear -->
+  <g>
+    <text x="235" y="16" text-anchor="middle" class="accent">Linear: nothing lost</text>
+    <path class="axis" d="M50,30 L50,290 L420,290" marker-start="url(#bend-arrow)" marker-end="url(#bend-arrow)"></path>
+    <path class="hump" d="M 60.0,330.0 L 70.0,330.0 L 80.0,329.9 L 90.0,329.9 L 100.0,329.7 L 110.0,329.6 L 120.0,329.3 L 130.0,328.8 L 140.0,328.2 L 150.0,327.2 L 160.0,325.9 L 170.0,324.3 L 180.0,322.1 L 190.0,319.6 L 200.0,316.7 L 210.0,313.5 L 220.0,310.2 L 230.0,307.0 L 240.0,304.1 L 250.0,301.9 L 260.0,300.5 L 270.0,300.0 L 280.0,300.5 L 290.0,301.9 L 300.0,304.1 L 310.0,307.0 L 320.0,310.2 L 330.0,313.5 L 340.0,316.7 L 350.0,319.6 L 360.0,322.1 L 370.0,324.3 L 380.0,325.9 L 390.0,327.2 L 400.0,328.2 L 410.0,328.8"></path>
+    <line class="curve" x1="68" y1="262" x2="410" y2="62"></line>
+    <line class="fit" x1="68" y1="262" x2="410" y2="62"></line>
+    <text x="250" y="122" text-anchor="end" class="small muted">curve = its best straight line</text>
+    <text x="235" y="390" text-anchor="middle">edge count, <tspan font-style="italic">S</tspan><tspan baseline-shift="sub" font-size="70%">k</tspan></text>
+    <text transform="translate(28 160) rotate(-90)" text-anchor="middle" class="small">expected other statistic</text>
+  </g>
+
+  <!-- Right panel: bends -->
+  <g transform="translate(470 0)" class="fragment" data-fragment-index="1">
+    <text x="235" y="16" text-anchor="middle" class="rust">Bends: information lost</text>
+    <path class="axis" d="M50,30 L50,290 L420,290" marker-start="url(#bend-arrow)" marker-end="url(#bend-arrow)"></path>
+    <path class="hump" d="M 60.0,330.0 L 70.0,330.0 L 80.0,329.9 L 90.0,329.9 L 100.0,329.7 L 110.0,329.6 L 120.0,329.3 L 130.0,328.8 L 140.0,328.2 L 150.0,327.2 L 160.0,325.9 L 170.0,324.3 L 180.0,322.1 L 190.0,319.6 L 200.0,316.7 L 210.0,313.5 L 220.0,310.2 L 230.0,307.0 L 240.0,304.1 L 250.0,301.9 L 260.0,300.5 L 270.0,300.0 L 280.0,300.5 L 290.0,301.9 L 300.0,304.1 L 310.0,307.0 L 320.0,310.2 L 330.0,313.5 L 340.0,316.7 L 350.0,319.6 L 360.0,322.1 L 370.0,324.3 L 380.0,325.9 L 390.0,327.2 L 400.0,328.2 L 410.0,328.8"></path>
+    <path class="curve" d="M60,280 Q300,285 410,30"></path>
+    <line class="fit" x1="170" y1="289.4" x2="400" y2="104.9"></line>
+    <text x="150" y="122" text-anchor="middle" class="small muted">e.g. two-paths: grow</text>
+    <text x="150" y="144" text-anchor="middle" class="small muted">with the square of the</text>
+    <text x="150" y="166" text-anchor="middle" class="small muted">edge count</text>
+    <text x="420" y="350" text-anchor="end" class="small muted">where <tspan font-style="italic">S</tspan><tspan baseline-shift="sub" font-size="70%">k</tspan> falls</text>
+    <text x="235" y="390" text-anchor="middle">edge count, <tspan font-style="italic">S</tspan><tspan baseline-shift="sub" font-size="70%">k</tspan></text>
+  </g>
+
+  <!-- Fragment 2: the gap m(S_k) - B S_k. -->
+  <g transform="translate(470 0)" class="fragment" data-fragment-index="2">
+    <g class="gap">
+      <line x1="170" y1="266.8" x2="170" y2="289.4"></line>
+      <line x1="190" y1="260.4" x2="190" y2="273.4"></line>
+      <line x1="210" y1="252.6" x2="210" y2="257.4"></line>
+      <line x1="250" y1="231.6" x2="250" y2="225.3"></line>
+      <line x1="270" y1="218.2" x2="270" y2="209.2"></line>
+      <line x1="290" y1="202.4" x2="290" y2="193.2"></line>
+      <line x1="310" y1="183.9" x2="310" y2="177.1"></line>
+      <line x1="350" y1="137.0" x2="350" y2="145.0"></line>
+      <line x1="370" y1="107.3" x2="370" y2="129.0"></line>
+    </g>
+    <text x="300" y="250" class="small rust">gap = what</text>
+    <text x="300" y="272" class="small rust">conditioning loses</text>
+  </g>
+</svg>
+
+<div class="takeaway fragment" data-fragment-index="3">
+<p>The full model can use the curve; the conditional model sees only the straight part. What it loses is the variance of the gap, <span class="math inline">\(\text{Var}\left\{m(S_k) - B\,S_k\right\}\)</span> (<a href="#/fisher-information">&lt;Fisher information&gt;</a>).</p>
+</div>
+</section>
 <section id="references" class="slide level2 smaller scrollable" data-visibility="uncounted">
 <h2>References</h2>
 <div id="refs" class="references csl-bib-body hanging-indent" role="list">
@@ -1893,6 +1867,9 @@ Krivitsky, Pavel N., Mark S. Handcock, and Martina Morris. 2011. <span>“Adjust
 </div>
 <div id="ref-lehmann_characterising_2021" class="csl-entry" role="listitem">
 Lehmann, B. C. L., R. N. Henson, L. Geerligs, Cam-CAN, and S. R. White. 2021. <span>“Characterising Group-Level Brain Connectivity: <span>A</span> Framework Using <span>Bayesian</span> Exponential Random Graph Models.”</span> <em>NeuroImage</em> 225 (January): 117480. <a href="https://doi.org/10.1016/j.neuroimage.2020.117480">https://doi.org/10.1016/j.neuroimage.2020.117480</a>.
+</div>
+<div id="ref-mcmillan_reciprocity_2022" class="csl-entry" role="listitem">
+McMillan, Cassie, Diane Felmlee, and James R. Ashford. 2022. <span>“Reciprocity, Transitivity, and Skew: <span>Comparing</span> Local Structure in 40 Positive and Negative Social Networks.”</span> <em>PLoS ONE</em> 17 (5): e0267886. <a href="https://doi.org/10.1371/journal.pone.0267886">https://doi.org/10.1371/journal.pone.0267886</a>.
 </div>
 <div id="ref-moen_analysis_2016" class="csl-entry" role="listitem">
 Moen, Erika L., Andrea M. Austin, Julie P. Bynum, Jonathan S. Skinner, and A. James O’Malley. 2016. <span>“An Analysis of Patient-Sharing Physician Networks and Implantable Cardioverter Defibrillator Therapy.”</span> <em>Health Services and Outcomes Research Methodology</em> 16 (3): 132–53. <a href="https://doi.org/10.1007/s10742-016-0152-x">https://doi.org/10.1007/s10742-016-0152-x</a>.
@@ -1940,7 +1917,7 @@ Vega Yon, George G., Chong Zhang, Karim Khader, et al. 2027. <span>“Exponentia
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <div class="footer footer-default">
-<p>George G. Vega Yon – Conditional ERGMs – <a href="https://ggvy.cl" class="uri">https://ggvy.cl</a></p>
+<p>Vega Yon &amp; Duxbury – Conditional ERGMs – <a href="https://ggvy.cl" class="uri">https://ggvy.cl</a></p>
 </div>
 </div></div>
 
