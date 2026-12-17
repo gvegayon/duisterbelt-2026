@@ -12,7 +12,7 @@ format:
     # Shrinks slide body text everywhere while leaving headings at full size.
     # The factor lives in style.scss as $presentation-font-smaller (0.8).
     smaller: true
-    footer: "Vega Yon & Duxbury -- Conditional ERGMs -- <https://ggvy.cl>"
+    footer: "Vega Yon & Duxbury -- Conditional ERGMs -- <https://ggvy.cl/slides/duisterbelt2026>"
     theme: ["default", "style.scss"]
     code-annotations: below
     title-slide-attributes:
