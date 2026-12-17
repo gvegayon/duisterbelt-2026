@@ -49,8 +49,9 @@ author:
 institute:
   - The University of Utah
   - University of North Carolina, Chapel Hill
-date: 2026-11-23
-date-format: "MMMM YYYY"
+date: 2026-12-17
+# The event goes in the date line, which the title slide already shows.
+date-format: "[Duisterbelt, 2026 –] MMMM D, YYYY"
 aspectratio: 169
 fig-format: png
 # The R chunks only read the aggregate tables in data/ (scripts/deck.R).
@@ -581,6 +582,10 @@ Still pending: a **formal** account of why the conditional estimator is unbiased
 ::: {.column width="50%"}
 ::: {style="font-size: 1.3em;"}
 Conditional Exponential-Family Random Graph Models
+:::
+
+::: {style="font-size: 1em; color: #00707a;"}
+Duisterbelt, 2026
 :::
 
 ::: {style="font-size: 0.9em; color: #666;"}
