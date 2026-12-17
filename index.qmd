@@ -12,7 +12,7 @@ format:
     # Shrinks slide body text everywhere while leaving headings at full size.
     # The factor lives in style.scss as $presentation-font-smaller (0.8).
     smaller: true
-    footer: "George G. Vega Yon -- Conditional ERGMs -- <https://ggvy.cl>"
+    footer: "Vega Yon & Duxbury -- Conditional ERGMs -- <https://ggvy.cl/slides/duisterbelt2026>"
     theme: ["default", "style.scss"]
     code-annotations: below
     title-slide-attributes:
@@ -30,6 +30,9 @@ format:
           <script src="ergm-js/vendor/sigma.min.js"></script>
           <script src="ergm-js/src/ergm.js"></script>
           <script src="ergm-js/src/ergm-widget.js"></script>
+# Every slide from `# Appendix` on is uncounted (filters/appendix-uncounted.lua).
+filters:
+  - filters/appendix-uncounted.lua
 mermaid:
   theme: neutral
 html-math-method: mathjax
@@ -46,8 +49,9 @@ author:
 institute:
   - The University of Utah
   - University of North Carolina, Chapel Hill
-date: 2026-11-23
-date-format: "MMMM YYYY"
+date: 2026-12-17
+# The event goes in the date line, which the title slide already shows.
+date-format: "[Duisterbelt, 2026 –] MMMM D, YYYY"
 aspectratio: 169
 fig-format: png
 # The R chunks only read the aggregate tables in data/ (scripts/deck.R).
@@ -134,7 +138,8 @@ where [$\textcolor{purple}{\delta_{ij} = \s{\Graph_{ij}^{+}} - \s{\Graph_{ij}^{-
     theta: {edges: -3, nodematch: 0, mutual: 0},
     stepsPerFrame: 20,
     n: 60,
-    controls: {n: false, meanDegree: false}
+    controls: {n: false, meanDegree: false},
+    groupColors: ["#00707a", "#E69F00"]
     }
 );</script>
 ```
@@ -226,10 +231,10 @@ When we actually fit both models, which one **converges**, how **fast**, and how
 :::
 
 
-## One design for both questions {.compact data-menu-title="Study design"}
+## Study Design {.compact data-menu-title="Study design"}
 
 
-We simulate networks from the **full** ERGM (so the unconditional model is the correct one), with known coefficients.
+We simulate samples of networks from the **full** ERGM (so the unconditional model is the correct one), with known coefficients (14,000 samples x 2 = 28,000 fitted ERGMs):
 
 ::: {.columns}
 ::: {.column width="52%"}
@@ -283,18 +288,6 @@ $$
 The edge count carries a fraction of a percent of the log-likelihood. But that is mostly size. The real question is what it says about the **coefficients**.
 :::
 
-
-## ERGMs are highly colinear {#ergms-colinear .compact data-menu-title="Information: the bend"}
-
-How the expected value of another statistic changes with the edge count (schematic):
-
-```{=html}
-{{< include fig/diag-bend.svg >}}
-```
-
-::: {.takeaway .fragment fragment-index="3"}
-The full model can use the curve; the conditional model sees only the straight part. What it loses is the variance of the gap, $\Var{m(S_k) - B\,S_k}$ ([\<Fisher information\>](#fisher-information)).
-:::
 
 
 ## Results: information loss {#info-loss .results background-color="#fdf6f2" .compact data-menu-title="Information: by design"}
@@ -363,7 +356,7 @@ So far: for the most common specification, conditioning is nearly free on paper.
 {{< include fig/diag-sampler-toggle.svg >}}
 ```
 
-Estimates edges and its size effect: the **correctly specified** model, on its home turf.
+Estimates edges and its size effect: the **correctly specified** model.
 :::
 
 ::: {.column width="50%"}
@@ -497,7 +490,7 @@ Clustering sign: that of `gwesp` (`gwdsp` in the model without `gwesp`).
 :::
 
 ::: {.incremental}
-- The design draws clustering **negative half the time**. In applied social networks it is almost always positive (McMillan, Felmlee and Ashford, 2022).
+- The design draws clustering **negative half the time**. In applied social networks it is almost always positive [@mcmillan_reciprocity_2022].
 - With negative clustering both models fail most of the time: those samples add noise to the comparison, not signal.
 - When both models give usable coefficients, the conditional standard errors are only `r pct(qrow("all")$se_ratio - 1, 1)` larger (median ratio), in line with the small information losses of part 3.
 :::
@@ -544,6 +537,78 @@ With positive clustering, the conditional model rescues **`r pct(prow("finite", 
 :::
 
 
+# Closing {background-color="#00707a"}
+
+## Conditional ERGMs: a promising start {#conclusion .compact .conclusion data-menu-title="Summary"}
+
+::: {.concl-text}
+Conditioning on the edge count is not a new idea [@snijdersConditionalMaximumLikelihood]. What is new here is a **large-scale simulation study** of its properties: `r big(cmp_all$samples)` samples, seven models, each fit both ways.
+:::
+
+Fixing the edge count, in this first study:
+
+::: {.columns .concl-cards}
+::: {.column width="33%" .fragment}
+[![](fig/sim-paired-positive.png)](#when-the-full-model-fails)
+
+**Converges more, twice as fast**  
+`r pct(crow("positive")$conv_cond)` vs `r pct(crow("positive")$conv_uncond)`; `r num(crow("positive")$time_ok_cond, 0)` s vs `r num(crow("positive")$time_ok_uncond, 0)` s
+:::
+
+::: {.column width="33%" .fragment}
+[![](fig/sim-density.png)](#where-both-models-struggle-density)
+
+**Just as accurate**  
+Error `r num(crow("positive")$mae_cond)` vs `r num(crow("positive")$mae_uncond)`; both struggle only in dense networks
+:::
+
+::: {.column width="33%" .fragment}
+[[[`r pct(max(idesign$med[idesign$param != "gwnsp"]), 1)`]{.concl-number}<br>[median information lost, at most]{.concl-number-label}]{.concl-stat}](#info-loss)
+
+**Loses little information**  
+Every term but `gwnsp`, which bends with the edge count
+:::
+:::
+
+::: {.takeaway .fragment}
+Still pending: a **formal** account of why the conditional estimator is unbiased, starting from the properties of its score function. And, since today's software is tuned for the full model, these results are a **lower bound** ([\<seeding\>](#seeding-proof-of-concept)).
+:::
+
+
+## Thank you! {.center data-menu-title="Thank you"}
+
+::: {.columns}
+
+::: {.column width="50%"}
+::: {style="font-size: 1.3em;"}
+Conditional Exponential-Family Random Graph Models
+:::
+
+::: {style="font-size: 1em; color: #00707a;"}
+Duisterbelt, 2026
+:::
+
+::: {style="font-size: 0.9em; color: #666;"}
+**George G. Vega Yon**<br> &
+Scott Duxbury
+
+Division of Epidemiology<br>University of Utah
+
+{{< fa globe >}} <https://ggvy.cl>
+:::
+:::
+
+::: {.column width="50%"}
+```{mermaid}
+{{< include fig/research_map.mmd >}}
+```
+:::
+
+:::
+
+
+# Appendix {background-color="#00707a"}
+
 ## Converged is not the same as usable {.compact data-menu-title="Simulation: usable fits"}
 
 <!-- [1:30] A rescue only counts if the rescued fit is accurate. Figure and
@@ -570,117 +635,6 @@ Positive clustering. Absolute error of the GW coefficients of converged fits; th
 The full model's rare rescues are confidently wrong, even when their standard errors look fine. The conditional model's rescues are as good as any other fit.
 :::
 
-
-# Closing {background-color="#00707a"}
-
-## Conditional ERGMs: a promising start {#conclusion .compact .conclusion data-menu-title="Summary"}
-
-::: {.concl-lead}
-::: {.concl-text}
-**ERGMs** are graphical models for networks. Born in sociology, they fit **any** network: brains, genes, health care.
-:::
-
-::: {.concl-apps}
-[![](fig/app-simpson2011-brain.png)](#neuroscience-whole-brain-connectivity)
-[![](fig/app-stivala2021-ecoli.png)](#biology-gene-regulation)
-[![](fig/app-vegayon2027-nursing-homes.png)](#many-networks-at-once-pooled-ergms)
-:::
-:::
-
-Fixing the edge count, in this first study:
-
-::: {.columns .concl-cards}
-::: {.column width="33%" .fragment}
-[![](fig/sim-paired-positive.png)](#when-the-full-model-fails)
-
-**Converges more, twice as fast**  
-`r pct(crow("positive")$conv_cond)` vs `r pct(crow("positive")$conv_uncond)`; `r num(crow("positive")$time_ok_cond, 0)` s vs `r num(crow("positive")$time_ok_uncond, 0)` s
-:::
-
-::: {.column width="33%" .fragment}
-[![](fig/cond-failures-error.png)](#converged-is-not-the-same-as-usable)
-
-**Just as accurate**  
-Error `r num(crow("positive")$mae_cond)` vs `r num(crow("positive")$mae_uncond)`; its rescues are sound
-:::
-
-::: {.column width="33%" .fragment}
-[![](fig/info-terms.png)](#info-loss)
-
-**Loses little information**  
-Except terms that bend with the edge count
-:::
-:::
-
-::: {.takeaway .fragment}
-Today's software is tuned for the full model, so this is a **lower bound**. Next: full inference in two steps ([\<seeding\>](#seeding-proof-of-concept)).
-:::
-
-
-## What comes next {.compact .where-next data-menu-title="Next steps"}
-
-
-:::: {.columns}
-
-::: {.column width="33%" .fragment}
-### {{< fa expand >}} Larger networks
-
-Single networks with 500 and 1,000 nodes, where the unconditional model is at its slowest. The runs are in progress.
-
-Why the information loss for `gwnsp` does not turn into worse estimates.
-:::
-
-::: {.column width="33%" .fragment}
-### {{< fa seedling >}} Seeding
-
-Use the conditional fit as the **starting point** of the full model:
-
-1. Fit the conditional model.
-2. Fit only edges, the rest held fixed.
-3. Start the full fit from there.
-
-See a [\<proof of concept\>](#seeding-proof-of-concept).
-:::
-
-::: {.column width="33%" .fragment}
-### {{< fa chart-line >}} Power and data
-
-How many networks does a study need? Conditional models make the simulations behind a power analysis feasible ([\<example\>](#power-analysis)).
-
-Applications: brain networks from fMRI, gene-interaction networks.
-:::
-
-::::
-
-
-## Thank you! {.center data-menu-title="Thank you"}
-
-::: {.columns}
-
-::: {.column width="50%"}
-::: {style="font-size: 1.3em;"}
-Conditional Exponential-Family Random Graph Models
-:::
-
-::: {style="font-size: 0.9em; color: #666;"}
-**George G. Vega Yon, Ph.D.**
-
-Division of Epidemiology<br>University of Utah
-
-{{< fa globe >}} <https://ggvy.cl>
-:::
-:::
-
-::: {.column width="50%"}
-```{mermaid}
-{{< include fig/research_map.mmd >}}
-```
-:::
-
-:::
-
-
-# Appendix {visibility="uncounted" background-color="#00707a"}
 
 ## Public health: physicians who share patients {#app-physicians .compact data-menu-title="Application: physician networks"}
 
@@ -953,7 +907,7 @@ $$
 $\normconst{\params \mid \sn{k} = c} = \sum_{\graph' \in \GRAPH:\, \sk{\graph'}{k} = c} \exp{\t{\params}\s{\graph'}}$ is the normalizing constant over the networks with $c$ ties; $-k$ means "all terms but the $k$-th".
 :::
 
-## The right yardstick: Fisher information {#fisher-information .compact visibility="uncounted" data-menu-title="Information identity"}
+## The right yardstick: Fisher information {#fisher-information .compact data-menu-title="Information identity"}
 
 
 How precisely can each model pin down $\params_{-k}$? Write $S_k = \sk{\Graph}{k}$ for the edge count and $S_{-k} = \sk{\Graph}{-k}$ for the other statistics.
@@ -997,7 +951,7 @@ Go [\<back\>](#ergms-colinear)
 :::
 
 
-## The information identity {#information-algebra .compact visibility="uncounted" data-menu-title="Information: algebra"}
+## The information identity {#information-algebra .compact data-menu-title="Information: algebra"}
 
 ::: {.callout-caution}
 This slide has not been verified by a human reader.
@@ -1030,7 +984,7 @@ Go [\<back\>](#fisher-information)
 :::
 
 
-## Results: triangles lose almost nothing {#info-triangles .results background-color="#fdf6f2" .compact visibility="uncounted" data-menu-title="Information: mutual + gwesp"}
+## Results: triangles lose almost nothing {#info-triangles .results background-color="#fdf6f2" .compact data-menu-title="Information: mutual + gwesp"}
 
 
 ::: {.columns}
@@ -1058,7 +1012,7 @@ Go [\<back\>](#info-loss)
 :::
 
 
-## Results: but it depends on the term {#info-by-term .results background-color="#fdf6f2" .compact visibility="uncounted" data-menu-title="Information: by term"}
+## Results: but it depends on the term {#info-by-term .results background-color="#fdf6f2" .compact data-menu-title="Information: by term"}
 
 
 ::: {.columns}
@@ -1096,7 +1050,7 @@ Go [\<back\>](#info-loss)
 :::
 
 
-## Estimating the conditional log-likelihood {#conditional-bridges .compact visibility="uncounted" data-menu-title="Conditional bridges"}
+## Estimating the conditional log-likelihood {#conditional-bridges .compact data-menu-title="Conditional bridges"}
 
 $l_{\text{cond}}$ needs $\normconst{\params \mid \sn{k} = c}$, a sum over all networks with $c$ edges. We bridge from the uniform distribution ($\params_{-k} = 0$, where the sum is known) to the true parameter, forward and in reverse. If a chain only lags, the two directions bracket the value and the gap closes with effort.
 
@@ -1117,7 +1071,7 @@ Go [\<back\>](#how-far-to-trust-these-numbers)
 :::
 
 
-## Densities above 0.5 {#dense-networks .compact visibility="uncounted" data-menu-title="Dense networks"}
+## Densities above 0.5 {#dense-networks .compact data-menu-title="Dense networks"}
 
 From an earlier design with target densities up to 0.9; all models and $M$ pooled.
 
@@ -1134,7 +1088,7 @@ Go [\<back\>](#where-both-models-struggle-density)
 :::
 
 
-## Other estimation choices {.compact visibility="uncounted" data-menu-title="SA and starting values"}
+## Other estimation choices {.compact data-menu-title="SA and starting values"}
 
 ::: {.columns .cols-gap}
 ::: {.column width="50%"}
@@ -1159,7 +1113,7 @@ By default, `ergm` starts unconditional fits from the pseudo-likelihood estimate
 :::
 
 
-## Seeding: proof of concept {#seeding-proof-of-concept .compact visibility="uncounted" data-menu-title="Seeding"}
+## Seeding: proof of concept {#seeding-proof-of-concept .compact data-menu-title="Seeding"}
 
 One network with 100 nodes, from a model with edges, triangles and homophily ($\params = \{-6.0, 1.25, 2.5\}$). Stochastic approximation, started two ways.
 
@@ -1181,22 +1135,22 @@ The default MCMC-MLE did not return a fit.
 :::
 
 ::: {.absolute bottom="0" right="0" style="font-size: 80%; color: #666;"}
-Go [\<back\>](#what-comes-next)
+Go [\<back\>](#conclusion)
 :::
 
 
-## Power analysis {#power-analysis visibility="uncounted" data-menu-title="Power"}
+## Power analysis {#power-analysis data-menu-title="Power"}
 
 > How many networks do you need to detect a homophily effect? --<br> [@vegayonPowerMulticollinearitySmall2023a in JASA]
 
 ![Figure 1 adapted from @krivitskyRejoinderDiscussionTale2023: empirical power for detecting a gender homophily effect ($\theta_{\text{homophily}} = 1.1$) as a function of the number of networks, each with 8 nodes and 20 edges.](fig/power-rejoinder.svg){width=65% .nostretch}
 
 ::: {.absolute bottom="0" right="0" style="font-size: 80%; color: #666;"}
-Go [\<back\>](#what-comes-next)
+Go [\<back\>](#conclusion)
 :::
 
 
-## The short version: all samples {#short-version-all .results background-color="#fdf6f2" .compact visibility="uncounted" data-menu-title="Simulation: headline, all samples"}
+## The short version: all samples {#short-version-all .results background-color="#fdf6f2" .compact data-menu-title="Simulation: headline, all samples"}
 
 
 **Both clustering signs**: `r big(cmp_all$samples)` samples ([\<positive only\>](#results-the-short-version)). Broken down [\<by M\>](#results-by-m) and [\<by model\>](#results-by-model).
@@ -1252,7 +1206,7 @@ Conditional vs. unconditional. Time, accuracy and coverage among converged fits.
 
 
 
-## Results: more networks, same story {#results-by-m .results background-color="#fdf6f2" .compact visibility="uncounted" data-menu-title="Simulation: by M"}
+## Results: more networks, same story {#results-by-m .results background-color="#fdf6f2" .compact data-menu-title="Simulation: by M"}
 
 All samples, both clustering signs ([\<back\>](#short-version-all)).
 
@@ -1266,7 +1220,7 @@ All samples, both clustering signs ([\<back\>](#short-version-all)).
 :::
 
 
-## Results: model by model {#results-by-model .results background-color="#fdf6f2" .compact visibility="uncounted" data-menu-title="Simulation: by model"}
+## Results: model by model {#results-by-model .results background-color="#fdf6f2" .compact data-menu-title="Simulation: by model"}
 
 All samples, both clustering signs ([\<back\>](#short-version-all)).
 
@@ -1279,7 +1233,7 @@ All samples, both clustering signs ([\<back\>](#short-version-all)).
 - Recall part 3: these terms **lose the most information**. That costs precision, not convergence: with positive clustering, the conditional model alone is usable on 20% of the samples losing 5% or more, against 4% under 1%.
 :::
 
-## When the full model fails: all samples {#rescue-all .results background-color="#fdf6f2" .compact visibility="uncounted" data-menu-title="Simulation: rescue, all samples"}
+## When the full model fails: all samples {#rescue-all .results background-color="#fdf6f2" .compact data-menu-title="Simulation: rescue, all samples"}
 
 <!-- [1:30] The paired question: of the samples where the unconditional fit
      fails, how many does the conditional fit recover? And the reverse, as a
@@ -1316,8 +1270,20 @@ Usable: every GW coefficient with SE ≤ 1 and |estimate| ≤ 10.
 With positive clustering, the conditional model rescues **`r pct(prow("finite", "positive")$cond_given_uncond_failed)`** of the full model's failures; the reverse, `r pct(prow("finite", "positive")$uncond_given_cond_failed)`. With negative clustering neither rescues the other.
 :::
 
+## ERGMs are highly colinear {#ergms-colinear .compact data-menu-title="Information: the bend"}
 
-## References {visibility="uncounted" .smaller}
+How the expected value of another statistic changes with the edge count (schematic):
+
+```{=html}
+{{< include fig/diag-bend.svg >}}
+```
+
+::: {.takeaway .fragment fragment-index="3"}
+The full model can use the curve; the conditional model sees only the straight part. What it loses is the variance of the gap, $\Var{m(S_k) - B\,S_k}$ ([\<Fisher information\>](#fisher-information)).
+:::
+
+
+## References {.smaller}
 
 ::: {#refs}
 :::
