@@ -16,3 +16,5 @@ abstract-and-bio.md
 structure.md
 # Claude Code local dev config
 .claude/
+
+/.luarc.json
